@@ -6,17 +6,13 @@
     ":semanticCommits",
     ":timezone(Europe/Berlin)"
   ],
-  "enabledManagers": ["gradle", "github-actions"],
+  "enabledManagers": ["gradle", "gradle-wrapper", "github-actions"],
   "ignorePaths": ["**/build/**", "**/.gradle/**", "**/node_modules/**"],
   "schedule": ["before 6am on the first day of the month"],
   "prConcurrentLimit": 10,
   "prHourlyLimit": 0,
   "rangeStrategy": "pin",
   "configMigration": true,
-  "lockFileMaintenance": {
-    "enabled": true,
-    "schedule": ["before 6am on the first day of the month"]
-  },
   "packageRules": [
     {
       "description": "Allow unstable (rc/alpha/beta/dev/milestone) versions by default.",
@@ -26,12 +22,11 @@
       "respectLatest": false
     },
     {
-      "description": "Compose Multiplatform artifacts and plugin.",
+      "description": "Compose Multiplatform libraries (org.jetbrains.compose.*:*) and the Gradle plugin, whose package name is org.jetbrains.compose:org.jetbrains.compose.gradle.plugin.",
       "groupName": "Compose Multiplatform",
       "matchPackageNames": [
-        "org.jetbrains.compose",
-        "org.jetbrains.compose.{/,}**",
-        "org.jetbrains.compose.material3:material3"
+        "org.jetbrains.compose:**",
+        "org.jetbrains.compose.**"
       ]
     },
     {
@@ -47,9 +42,10 @@
       "respectLatest": true
     },
     {
-      "description": "kotlinx-datetime — stable releases only.",
+      "description": "kotlinx-datetime — stable releases only, never the `-0.6.x-compat` variants (Maven ordering ranks them above the real release).",
       "groupName": "kotlinx-datetime",
       "matchPackageNames": ["org.jetbrains.kotlinx:kotlinx-datetime"],
+      "allowedVersions": "!/-compat$/",
       "ignoreUnstable": true,
       "respectLatest": true
     },
@@ -68,6 +64,12 @@
       "groupName": "GitHub Actions",
       "matchManagers": ["github-actions"],
       "matchPackageNames": ["*"]
+    },
+    {
+      "description": "CI JDK stays major-only (the runner ships the latest patch pre-installed): never pin it to an exact build, only offer a new LTS major.",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["java-jdk"],
+      "rangeStrategy": "replace"
     }
   ]
 }
