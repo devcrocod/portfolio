@@ -12,14 +12,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.devcrocod.components.*
-import io.github.devcrocod.data.findProject
+import io.github.devcrocod.data.Project
 import io.github.devcrocod.icons.PortfolioIcons
 import io.github.devcrocod.platform.openExternalUrl
 import io.github.devcrocod.theme.*
 
 @Composable
 fun ProjectDetailPage(
-    projectId: String,
+    project: Project,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -28,23 +28,6 @@ fun ProjectDetailPage(
         WindowSize.Compact -> PaddingValues(top = 32.dp, bottom = 64.dp)
         WindowSize.Medium -> PaddingValues(top = 40.dp, bottom = 96.dp)
         WindowSize.Expanded -> PaddingValues(top = 48.dp, bottom = 128.dp)
-    }
-    val project = findProject(projectId)
-    if (project == null) {
-        PageContainer(modifier = modifier.padding(pagePadding)) {
-            IconButton(
-                icon = PortfolioIcons.ArrowLeft,
-                onClick = onBack,
-                contentDescription = "Back",
-            )
-            Spacer(Modifier.height(40.dp))
-            Text(
-                text = "Project not found",
-                style = type.sectionH2,
-                color = tokens.fg1,
-            )
-        }
-        return
     }
 
     val plexMono = plexMonoFamily()

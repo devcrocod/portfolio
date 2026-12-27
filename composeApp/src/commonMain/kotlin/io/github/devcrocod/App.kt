@@ -11,13 +11,19 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.hazeSource
 import io.github.devcrocod.chrome.*
-import io.github.devcrocod.nav.PortfolioRoutes
+import io.github.devcrocod.data.findProject
+import io.github.devcrocod.nav.PageHost
+import io.github.devcrocod.nav.Route
+import io.github.devcrocod.nav.Router
 import io.github.devcrocod.nav.rememberRouter
 import io.github.devcrocod.pages.HomePage
 import io.github.devcrocod.pages.InfoPage
+import io.github.devcrocod.pages.NotFoundPage
 import io.github.devcrocod.pages.ProjectDetailPage
 import io.github.devcrocod.pages.WorkPage
+import io.github.devcrocod.platform.setDocumentTitle
 import io.github.devcrocod.theme.*
 
 @Composable
@@ -40,7 +46,10 @@ fun App() {
                     val router = rememberRouter()
                     val hazeState = rememberHazeState()
 
-                    LaunchedEffect(router.current) { drawerOpen = false }
+                    LaunchedEffect(router.route) {
+                        drawerOpen = false
+                        setDocumentTitle(router.route.documentTitle())
+                    }
 
                     Box(
                         modifier = Modifier
@@ -48,17 +57,14 @@ fun App() {
                             .background(color = tokens.paper),
                     ) {
                         SelectionContainer {
-                            PortfolioRoutes(
+                            PageHost(
                                 router = router,
-                                home = { HomePage(onNavigate = it.navigate) },
-                                work = { WorkPage(onNavigate = it.navigate) },
-                                info = { InfoPage() },
-                                project = { r, id -> ProjectDetailPage(projectId = id, onBack = r.goBack) },
-                                footer = { Footer(onNavigate = router.navigate) },
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier.fillMaxSize().hazeSource(hazeState),
                                 contentTopPadding = NavHeight,
-                                hazeState = hazeState,
-                            )
+                                footer = { Footer(onNavigate = router::navigate) },
+                            ) { route ->
+                                Page(route = route, router = router)
+                            }
                         }
                         NavBackdrop(
                             modifier = Modifier
@@ -67,8 +73,8 @@ fun App() {
                             hazeState = hazeState,
                         )
                         Nav(
-                            currentRoute = router.current,
-                            onNavigate = router.navigate,
+                            currentRoute = router.route,
+                            onNavigate = router::navigate,
                             isDark = darkTheme,
                             onToggleDark = { darkTheme = !darkTheme },
                             onMenuClick = { drawerOpen = true },
@@ -78,8 +84,8 @@ fun App() {
                         )
                         MobileNavDrawer(
                             open = drawerOpen,
-                            currentRoute = router.current,
-                            onNavigate = router.navigate,
+                            currentRoute = router.route,
+                            onNavigate = router::navigate,
                             onDismiss = { drawerOpen = false },
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -88,4 +94,33 @@ fun App() {
             }
         }
     }
+}
+
+@Composable
+private fun Page(route: Route, router: Router) {
+    when (route) {
+        Route.Home -> HomePage(onNavigate = router::navigate)
+        Route.Work -> WorkPage(onNavigate = router::navigate)
+        Route.Info -> InfoPage()
+        is Route.ProjectDetail -> {
+            val project = findProject(route.id)
+            if (project != null) {
+                ProjectDetailPage(project = project, onBack = { router.back(fallback = Route.Work) })
+            } else {
+                NotFoundPage(path = route.path, onNavigate = router::navigate)
+            }
+        }
+
+        is Route.NotFound -> NotFoundPage(path = route.path, onNavigate = router::navigate)
+    }
+}
+
+private const val SITE_NAME = "Pavel Gorgulov"
+
+private fun Route.documentTitle(): String = when (this) {
+    Route.Home -> "$SITE_NAME · Kotlin developer"
+    Route.Work -> "Work · $SITE_NAME"
+    Route.Info -> "Info · $SITE_NAME"
+    is Route.ProjectDetail -> "${findProject(id)?.title ?: "Not found"} · $SITE_NAME"
+    is Route.NotFound -> "Not found · $SITE_NAME"
 }

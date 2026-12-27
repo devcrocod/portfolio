@@ -5,69 +5,115 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import io.github.devcrocod.theme.DurPage
 import io.github.devcrocod.theme.PortfolioEasing
 
-@Composable
-expect fun rememberRouter(): RouterState
+/**
+ * The browser's session history, cut down to what [Router] needs.
+ * Paths are relative to the site root; every entry carries the position the router gave it.
+ */
+interface SessionHistory {
+    /** Path of the current entry. */
+    val path: String
 
-class RouterState(
-    private val routeState: MutableState<Route>,
-    val navigate: (Route) -> Unit,
-    val goBack: () -> Unit,
-) {
-    val current: Route get() = routeState.value
+    /** Position stored in the current entry, or `null` when the router has not seen this entry before. */
+    val position: Int?
+
+    /** Adds an entry after the current one and moves to it. The browser drops the entries that were ahead. */
+    fun push(path: String, position: Int)
+
+    /** Rewrites the current entry in place. */
+    fun replace(path: String, position: Int)
+
+    /** Asks the browser to step one entry back; [Router.syncWithHistory] has to follow once it has moved. */
+    fun back()
+}
+
+/** One step of the session history: the page it shows and how far that page is scrolled. */
+@Stable
+class HistoryEntry internal constructor(val position: Int, val route: Route) {
+    val scrollState = ScrollState(initial = 0)
+}
+
+/** Keeps the page on screen and the browser's address bar and history in step with each other. */
+@Stable
+class Router(private val history: SessionHistory) {
+    private val entries = mutableMapOf<Int, HistoryEntry>()
+
+    var entry: HistoryEntry by mutableStateOf(entryAt(history.position ?: 0, parsePath(history.path)))
+        private set
+
+    val route: Route get() = entry.route
+
+    init {
+        // Numbers the entry the visit starts on and tidies its address: `/work/` becomes `/work`.
+        history.replace(route.path, entry.position)
+    }
+
+    fun navigate(route: Route) {
+        if (route == this.route) return
+        val position = entry.position + 1
+        entries.keys.retainAll { it < position } // whatever was ahead is gone from the browser's history too
+        history.push(route.path, position)
+        entry = entryAt(position, route)
+    }
+
+    /** Returns to the previous page. A visit that began on this page has none, so it opens [fallback] instead. */
+    fun back(fallback: Route) {
+        if (entry.position > 0) history.back() else navigate(fallback)
+    }
+
+    /** Follows the browser after its back or forward button has moved to another entry. */
+    fun syncWithHistory() {
+        entry = entryAt(history.position ?: 0, parsePath(history.path))
+    }
+
+    private fun entryAt(position: Int, route: Route): HistoryEntry =
+        entries[position]?.takeIf { it.route == route }
+            ?: HistoryEntry(position, route).also { entries[position] = it }
 }
 
 @Composable
-fun PortfolioRoutes(
-    router: RouterState,
-    home: @Composable (RouterState) -> Unit,
-    work: @Composable (RouterState) -> Unit,
-    info: @Composable (RouterState) -> Unit,
-    project: @Composable (RouterState, String) -> Unit,
-    footer: @Composable () -> Unit,
+expect fun rememberRouter(): Router
+
+/**
+ * Shows the page of the router's current entry and cross-fades to the next one.
+ * Each entry scrolls on its own, so going back lands where the reader left off.
+ */
+@Composable
+fun PageHost(
+    router: Router,
     modifier: Modifier = Modifier,
     contentTopPadding: Dp = 0.dp,
-    hazeState: HazeState? = null,
+    footer: @Composable () -> Unit = {},
+    page: @Composable (Route) -> Unit,
 ) {
-    val rootModifier = modifier
-        .let { if (hazeState != null) it.hazeSource(hazeState) else it }
     AnimatedContent(
-        targetState = router.current,
-        modifier = rootModifier,
+        targetState = router.entry,
+        modifier = modifier,
         transitionSpec = {
             fadeIn(animationSpec = tween(DurPage, easing = PortfolioEasing)) togetherWith
                     fadeOut(animationSpec = tween(DurPage, easing = PortfolioEasing))
         },
         label = "page",
-    ) { route ->
-        val scroll = rememberScrollState()
-        LaunchedEffect(route) { scroll.scrollTo(0) }
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(scroll)) {
-            if (contentTopPadding > 0.dp) {
-                Spacer(Modifier.height(contentTopPadding))
-            }
-            when (route) {
-                is Route.Home -> home(router)
-                is Route.Work -> work(router)
-                is Route.Info -> info(router)
-                is Route.ProjectDetail -> project(router, route.id)
-            }
+    ) { entry ->
+        Column(modifier = Modifier.fillMaxSize().verticalScroll(entry.scrollState)) {
+            Spacer(Modifier.height(contentTopPadding))
+            page(entry.route)
             footer()
         }
     }
