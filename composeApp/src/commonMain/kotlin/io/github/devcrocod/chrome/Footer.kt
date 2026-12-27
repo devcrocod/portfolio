@@ -4,7 +4,6 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.selection.DisableSelection
@@ -14,27 +13,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.unit.dp
 import io.github.devcrocod.components.Grid
 import io.github.devcrocod.components.PageContainer
-import io.github.devcrocod.components.PillLink
+import io.github.devcrocod.components.SocialPills
 import io.github.devcrocod.components.interaction.collectIsActiveAsState
+import io.github.devcrocod.components.interaction.focusRing
+import io.github.devcrocod.components.interaction.interactive
 import io.github.devcrocod.components.interaction.rememberInteractiveSource
 import io.github.devcrocod.data.PrimaryNav
-import io.github.devcrocod.data.SocialLinks
+import io.github.devcrocod.data.SITE_NAME
 import io.github.devcrocod.icons.PortfolioIcons
 import io.github.devcrocod.nav.Route
-import io.github.devcrocod.platform.openExternalUrl
+import io.github.devcrocod.platform.currentYear
 import io.github.devcrocod.theme.*
-import kotlinx.datetime.TimeZoneContext
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 
-private val currentYear: Int = Clock.System.now()
-    .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
-    .year
+private val Copyright = "© $SITE_NAME · ${currentYear()}"
 
 @Composable
 fun Footer(onNavigate: (Route) -> Unit, modifier: Modifier = Modifier) {
@@ -54,10 +48,7 @@ fun Footer(onNavigate: (Route) -> Unit, modifier: Modifier = Modifier) {
 
 @Composable
 private fun FooterCompact(onNavigate: (Route) -> Unit) {
-    Grid(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
-    ) {
+    Grid(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.span(compact = 2, medium = 2, expanded = 2),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -70,14 +61,7 @@ private fun FooterCompact(onNavigate: (Route) -> Unit) {
             modifier = Modifier.span(compact = 2, medium = 2, expanded = 2),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            PillLink(
-                text = "github",
-                onClick = { openExternalUrl(SocialLinks.GitHub) },
-            )
-            PillLink(
-                text = "linkedin",
-                onClick = { openExternalUrl(SocialLinks.LinkedIn) },
-            )
+            SocialPills()
         }
     }
 
@@ -85,7 +69,7 @@ private fun FooterCompact(onNavigate: (Route) -> Unit) {
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            text = "© Pavel Gorgulov · $currentYear",
+            text = Copyright,
             style = type.eyebrow,
             color = tokens.fg2,
         )
@@ -95,16 +79,13 @@ private fun FooterCompact(onNavigate: (Route) -> Unit) {
 
 @Composable
 private fun FooterRegular(onNavigate: (Route) -> Unit) {
-    Grid(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
-    ) {
+    Grid(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.span(compact = 4, medium = 8, expanded = 6),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "© Pavel Gorgulov · $currentYear",
+                text = Copyright,
                 style = type.eyebrow,
                 color = tokens.fg1,
             )
@@ -122,14 +103,7 @@ private fun FooterRegular(onNavigate: (Route) -> Unit) {
             modifier = Modifier.span(compact = 4, medium = 4, expanded = 3),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            PillLink(
-                text = "github",
-                onClick = { openExternalUrl(SocialLinks.GitHub) },
-            )
-            PillLink(
-                text = "linkedin",
-                onClick = { openExternalUrl(SocialLinks.LinkedIn) },
-            )
+            SocialPills()
         }
     }
 }
@@ -186,13 +160,8 @@ private fun FooterNavItem(label: String, onClick: () -> Unit) {
             style = type.eyebrow,
             color = color,
             modifier = Modifier
-                .hoverable(interactionSource)
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    onClick = onClick,
-                )
-                .pointerHoverIcon(PointerIcon.Hand),
+                .focusRing(interactionSource)
+                .interactive(interactionSource, onClick = onClick),
         )
     }
 }

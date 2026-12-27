@@ -1,12 +1,86 @@
+/* The colours the app paints with (theme/Tokens.kt: paper and fg1), for what shows before it starts. */
+:root {
+    --paper: #0E0E10;
+    --ink: #F4F4F2;
+    color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+    --paper: #FDFDFC;
+    --ink: #19191C;
+    color-scheme: light;
+}
+
 html, body {
     width: 100%;
     height: 100%;
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background: #19191C;
+    background: var(--paper);
 }
 
-body > canvas {
+#app {
+    width: 100%;
+    height: 100%;
+}
+
+/* The loading screen. It covers the page until the app has drawn its first frame and removes it (main.kt). */
+#splash {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    transition: opacity 150ms ease-out;
+}
+
+#splash.done {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#splash .mark {
+    width: 40px;
+    height: 40px;
+    animation: splash-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes splash-pulse {
+    50% { opacity: 0.3; }
+}
+
+/* What the visitor reads if the app cannot start: an old browser, a failed download, JavaScript turned off. */
+#splash .fallback {
+    display: none;
+    max-width: 34em;
+    padding: 0 24px;
+    text-align: center;
+}
+
+#splash .fallback a {
+    color: inherit;
+}
+
+.app-failed #splash .mark {
+    animation: none;
+}
+
+.app-failed #splash .fallback {
     display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #splash {
+        transition: none;
+    }
+
+    #splash .mark {
+        animation: none;
+    }
 }

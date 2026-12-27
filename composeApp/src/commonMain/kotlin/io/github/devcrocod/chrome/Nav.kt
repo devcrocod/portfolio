@@ -6,27 +6,32 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.blur.materials.HazeMaterials
 import io.github.devcrocod.components.interaction.collectIsActiveAsState
+import io.github.devcrocod.components.interaction.focusRing
+import io.github.devcrocod.components.interaction.interactive
 import io.github.devcrocod.components.interaction.rememberInteractiveSource
 import io.github.devcrocod.data.PrimaryNav
 import io.github.devcrocod.icons.PortfolioIcons
@@ -79,6 +84,7 @@ fun Nav(
     onNavigate: (Route) -> Unit,
     isDark: Boolean,
     onToggleDark: () -> Unit,
+    menuOpen: Boolean,
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -107,7 +113,7 @@ fun Nav(
             if (showHamburger) {
                 ThemeToggle(isDark = isDark, onClick = onToggleDark, sizeDp = Spacing.TouchTargetMin)
                 Spacer(Modifier.size(toggleGap))
-                MenuButton(onClick = onMenuClick)
+                MenuButton(menuOpen = menuOpen, onClick = onMenuClick)
             } else {
                 PrimaryNav.forEachIndexed { index, entry ->
                     if (index > 0) Spacer(Modifier.size(navItemGap))
@@ -139,13 +145,8 @@ private fun BrandLink(onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier
-            .hoverable(interactionSource)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            )
-            .pointerHoverIcon(PointerIcon.Hand),
+            .focusRing(interactionSource)
+            .interactive(interactionSource, onClick = onClick),
     ) {
         Crossfade(
             targetState = active,
@@ -191,13 +192,8 @@ private fun NavItem(label: String, selected: Boolean, onClick: () -> Unit) {
         style = type.navItem,
         color = color,
         modifier = Modifier
-            .hoverable(interactionSource)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            )
-            .pointerHoverIcon(PointerIcon.Hand)
+            .focusRing(interactionSource)
+            .interactive(interactionSource, onClick = onClick)
             .drawBehind {
                 if (progress <= 0f) return@drawBehind
                 val y = size.height - 4.dp.toPx()
@@ -213,7 +209,7 @@ private fun NavItem(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ThemeToggle(isDark: Boolean, onClick: () -> Unit, sizeDp: androidx.compose.ui.unit.Dp = 36.dp) {
+private fun ThemeToggle(isDark: Boolean, onClick: () -> Unit, sizeDp: Dp = 36.dp) {
     val interactionSource = rememberInteractiveSource()
     val active by interactionSource.collectIsActiveAsState()
     val tint by animateColorAsState(
@@ -224,6 +220,7 @@ private fun ThemeToggle(isDark: Boolean, onClick: () -> Unit, sizeDp: androidx.c
     Box(
         modifier = Modifier
             .size(sizeDp)
+            .focusRing(interactionSource, CircleShape)
             .accentGlow(
                 active = active,
                 color = KotlinViolet,
@@ -231,13 +228,7 @@ private fun ThemeToggle(isDark: Boolean, onClick: () -> Unit, sizeDp: androidx.c
                 midAlpha = 0.10f,
                 radius = { it.minDimension * 0.5f },
             )
-            .hoverable(interactionSource)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            )
-            .pointerHoverIcon(PointerIcon.Hand),
+            .interactive(interactionSource, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -250,7 +241,19 @@ private fun ThemeToggle(isDark: Boolean, onClick: () -> Unit, sizeDp: androidx.c
 }
 
 @Composable
-private fun MenuButton(onClick: () -> Unit) {
+private fun MenuButton(menuOpen: Boolean, onClick: () -> Unit) {
+    // The menu takes the focus while it is open; when it closes, the focus comes back to where it was opened.
+    val focusRequester = remember { FocusRequester() }
+    var returnFocus by remember { mutableStateOf(false) }
+    LaunchedEffect(menuOpen) {
+        if (menuOpen) {
+            returnFocus = true
+        } else if (returnFocus) {
+            returnFocus = false
+            focusRequester.requestFocus()
+        }
+    }
+
     val interactionSource = rememberInteractiveSource()
     val active by interactionSource.collectIsActiveAsState()
     val tint by animateColorAsState(
@@ -261,13 +264,9 @@ private fun MenuButton(onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(Spacing.TouchTargetMin)
-            .hoverable(interactionSource)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            )
-            .pointerHoverIcon(PointerIcon.Hand),
+            .focusRequester(focusRequester)
+            .focusRing(interactionSource, CircleShape)
+            .interactive(interactionSource, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

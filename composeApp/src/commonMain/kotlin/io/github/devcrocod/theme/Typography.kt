@@ -5,11 +5,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.Font
@@ -77,24 +77,23 @@ data class PortfolioType(
     val brandName: TextStyle,
     val cardKind: TextStyle,
     val cardFooter: TextStyle,
+    val metaValue: TextStyle,
     val code: TextStyle,
     val codeSm: TextStyle,
     val codeBlock: TextStyle,
     val codeFilename: TextStyle,
-    val footerMeta: TextStyle,
+    /** Code inside running text; sized against the text around it. */
+    val inlineCode: SpanStyle,
     val heroH1: TextStyle,
     val pageH1: TextStyle,
     val projectTitle: TextStyle,
     val cardTitleLg: TextStyle,
     val cardTitleMd: TextStyle,
-    val featuredTitle: TextStyle,
     val sectionH2: TextStyle,
     val sectionH3: TextStyle,
     val proseLead: TextStyle,
     val proseBody: TextStyle,
     val proseBodyLg: TextStyle,
-    val proseBodyMd: TextStyle,
-    val terminal: TextStyle,
 )
 
 fun portfolioType(
@@ -115,16 +114,13 @@ fun portfolioType(
     val sectionH3Size = ws.pick(22, 26, 32)
     val cardTitleLgSize = ws.pick(22, 24, 28)
     val cardTitleMdSize = ws.pick(18, 20, 22)
-    val featuredTitleSize = ws.pick(22, 24, 28)
     val proseLeadSize = ws.pick(18, 22, 28)
     val proseLeadLh = 1.4f
     val proseBodyLgSize = ws.pick(17, 18, 20)
     val proseBodySize = ws.pick(15, 16, 16)
-    val proseBodyMdSize = ws.pick(15, 16, 16)
     val navItemSize = ws.pick(15, 18, 18)
     val brandNameSize = ws.pick(14, 18, 18)
     val codeBlockSize = ws.pick(12, 13, 13)
-    val terminalSize = ws.pick(12, 13, 13)
     return PortfolioType(
         eyebrow = monoLabel.copy(fontSize = 14.sp, lineHeight = 14.sp),
         tag = monoLabel.copy(fontSize = 12.sp, lineHeight = 12.sp),
@@ -133,6 +129,7 @@ fun portfolioType(
         brandName = monoLabel.copy(fontSize = brandNameSize.sp, lineHeight = brandNameSize.sp),
         cardKind = monoLabel.copy(fontSize = 12.sp, lineHeight = 12.sp),
         cardFooter = monoLabel.copy(fontSize = 12.sp, lineHeight = (12 * 1.4f).sp),
+        metaValue = monoLabel.copy(fontSize = 14.sp, lineHeight = (14 * 1.4f).sp),
         code = TextStyle(
             fontFamily = jbMono,
             fontSize = 13.sp,
@@ -149,7 +146,7 @@ fun portfolioType(
             lineHeight = (codeBlockSize * 1.6f).sp,
         ),
         codeFilename = monoLabel.copy(fontSize = 12.sp, lineHeight = 12.sp),
-        footerMeta = monoLabel.copy(fontSize = 12.sp, lineHeight = (12 * 1.4f).sp),
+        inlineCode = SpanStyle(fontFamily = jbMono, fontSize = 0.92.em),
         heroH1 = TextStyle(
             fontFamily = sans,
             fontWeight = FontWeight.Normal,
@@ -185,13 +182,6 @@ fun portfolioType(
             lineHeight = (cardTitleMdSize * 1.3f).sp,
             letterSpacing = (-0.01f).em,
         ),
-        featuredTitle = TextStyle(
-            fontFamily = sans,
-            fontWeight = FontWeight.Normal,
-            fontSize = featuredTitleSize.sp,
-            lineHeight = (featuredTitleSize * 1.3f).sp,
-            letterSpacing = (-0.01f).em,
-        ),
         sectionH2 = TextStyle(
             fontFamily = sans,
             fontWeight = FontWeight.Bold,
@@ -224,18 +214,6 @@ fun portfolioType(
             fontWeight = FontWeight.Normal,
             fontSize = proseBodyLgSize.sp,
             lineHeight = (proseBodyLgSize * 1.5f).sp,
-        ),
-        proseBodyMd = TextStyle(
-            fontFamily = sans,
-            fontWeight = FontWeight.Normal,
-            fontSize = proseBodyMdSize.sp,
-            lineHeight = (proseBodyMdSize * 1.5f).sp,
-        ),
-        terminal = TextStyle(
-            fontFamily = jbMono,
-            fontSize = terminalSize.sp,
-            lineHeight = (terminalSize * 1.5f).sp,
-            textAlign = TextAlign.Start,
         ),
     )
 }

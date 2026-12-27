@@ -6,8 +6,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.HorizontalDivider
@@ -24,13 +22,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.devcrocod.components.interaction.collectIsActiveAsState
+import io.github.devcrocod.components.interaction.focusRing
+import io.github.devcrocod.components.interaction.interactive
 import io.github.devcrocod.components.interaction.rememberInteractiveSource
 import io.github.devcrocod.data.Project
 import io.github.devcrocod.icons.PortfolioIcons
@@ -80,6 +78,7 @@ fun CodeCard(
     Column(
         modifier = modifier
             .graphicsLayer { translationY = translateY.toPx() }
+            .focusRing(interactionSource, ShapeCard)
             .drawBehind {
                 if (glow <= 0f) return@drawBehind
                 val corner = 12.dp.toPx()
@@ -104,13 +103,7 @@ fun CodeCard(
             .clip(ShapeCard)
             .background(color = tokens.paper, shape = ShapeCard)
             .border(width = 1.dp, color = borderColor, shape = ShapeCard)
-            .hoverable(interactionSource)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            )
-            .pointerHoverIcon(PointerIcon.Hand),
+            .interactive(interactionSource, onClick = onClick),
     ) {
         DisableSelection {
             // 1) Header row: title (left) · kind (right) — baseline-aligned so the kind tag sits on the title's baseline
@@ -148,9 +141,9 @@ fun CodeCard(
             ) {
                 CodeSurface(
                     snippet = project.snippet,
-                    accent = project.accent,
+                    accent = project.accent.color,
                     modifier = Modifier.fillMaxWidth(),
-                    big = big,
+                    size = size,
                 )
             }
             // 3) Description

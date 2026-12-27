@@ -4,8 +4,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -17,11 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.devcrocod.components.interaction.collectIsActiveAsState
+import io.github.devcrocod.components.interaction.focusRing
+import io.github.devcrocod.components.interaction.interactive
 import io.github.devcrocod.components.interaction.rememberInteractiveSource
 import io.github.devcrocod.theme.DurState
 import io.github.devcrocod.theme.KotlinViolet
@@ -62,17 +60,12 @@ fun IconButton(
     Box(
         modifier = modifier
             .size(size)
+            .focusRing(interactionSource, CircleShape)
             .accentGlow(active = active, color = accent)
             .clip(CircleShape)
             .background(color = bgColor, shape = CircleShape)
             .border(width = 1.dp, color = borderColor, shape = CircleShape)
-            .hoverable(interactionSource)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            )
-            .pointerHoverIcon(PointerIcon.Hand),
+            .interactive(interactionSource, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

@@ -13,12 +13,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.devcrocod.theme.plexMonoFamily
@@ -27,51 +27,64 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sign
 import kotlin.math.sin
 
 private enum class NodeShape { Rect, Hex }
 
-private class DNode(
-    val id: String,
+/**
+ * Nodes of the agent loop. [x] and [y] place the node centre as fractions of the canvas;
+ * [wrappedLabel] is the two-line form used when the single-line label does not fit a column.
+ */
+private enum class Node(
     val label: String,
-    val cx: Float,
-    val cy: Float,
-    val shape: NodeShape,
-)
+    val x: Float,
+    val y: Float,
+    val shape: NodeShape = NodeShape.Rect,
+    val wrappedLabel: String = label,
+) {
+    Input("Input", 0.50f, 0.10f),
+    RequestLlm("Request LLM", 0.50f, 0.28f),
+    OnToolCall("onToolCall", 0.27f, 0.50f, NodeShape.Hex),
+    OnAssistantMessage("onAssistantMessage", 0.73f, 0.50f, NodeShape.Hex, "onAssistant\nMessage"),
+    ExecuteToolCall("Execute tool call", 0.27f, 0.72f, wrappedLabel = "Execute\ntool call"),
+    Output("Output", 0.73f, 0.72f),
+    SendToolResult("Request LLM", 0.27f, 0.92f),
+}
 
-private enum class EdgeKind { Forward, BackLeft, BackRight }
+/** How an edge is routed: a straight arrow, or a curve that loops back up around the left or right side. */
+private enum class EdgeRoute { Straight, LoopLeft, LoopRight }
 
-private class DEdge(
-    val from: String,
-    val to: String,
-    val label: String,
-    val kind: EdgeKind = EdgeKind.Forward,
-)
-
-private val NODES = listOf(
-    DNode("input", "Input", 0.50f, 0.10f, NodeShape.Rect),
-    DNode("llm", "Request LLM", 0.50f, 0.28f, NodeShape.Rect),
-    DNode("toolCall", "onToolCall", 0.27f, 0.50f, NodeShape.Hex),
-    DNode("assist", "onAssistantMessage", 0.73f, 0.50f, NodeShape.Hex),
-    DNode("exec", "Execute tool call", 0.27f, 0.72f, NodeShape.Rect),
-    DNode("output", "Output", 0.73f, 0.72f, NodeShape.Rect),
-    DNode("send", "Request LLM", 0.27f, 0.92f, NodeShape.Rect),
-)
-
-private val NODES_BY_ID = NODES.associateBy { it.id }
+private class Edge(val from: Node, val to: Node, val label: String, val route: EdgeRoute = EdgeRoute.Straight)
 
 private val EDGES = listOf(
-    DEdge("input", "llm", "String"),
-    DEdge("llm", "toolCall", "Message.Response"),
-    DEdge("llm", "assist", "Message.Response"),
-    DEdge("assist", "output", "String"),
-    DEdge("toolCall", "exec", "Message.Tool.Call"),
-    DEdge("exec", "send", "ReceivedToolResult"),
-    DEdge("send", "toolCall", "Message.Response", EdgeKind.BackLeft),
-    DEdge("send", "assist", "Message.Response", EdgeKind.BackRight),
+    Edge(Node.Input, Node.RequestLlm, "String"),
+    Edge(Node.RequestLlm, Node.OnToolCall, "Message.Response"),
+    Edge(Node.RequestLlm, Node.OnAssistantMessage, "Message.Response"),
+    Edge(Node.OnAssistantMessage, Node.Output, "String"),
+    Edge(Node.OnToolCall, Node.ExecuteToolCall, "Message.Tool.Call"),
+    Edge(Node.ExecuteToolCall, Node.SendToolResult, "ReceivedToolResult"),
+    Edge(Node.SendToolResult, Node.OnToolCall, "Message.Response", EdgeRoute.LoopLeft),
+    Edge(Node.SendToolResult, Node.OnAssistantMessage, "Message.Response", EdgeRoute.LoopRight),
 )
 
+private class DiagramColors(
+    val nodeFill: Color,
+    val nodeStroke: Color,
+    val edge: Color,
+    val loopEdge: Color,
+    val labelFill: Color,
+)
+
+/** A text label positioned by its centre; [vertical] turns it to read bottom-to-top. */
+private class EdgeLabel(val layout: TextLayoutResult, val center: Offset, val vertical: Boolean = false)
+
+/**
+ * The Koog agent loop as a flow chart. Sized by its container: a landscape box gets the wide layout,
+ * a portrait box (phones) gets wider columns and, where needed, two-line node labels.
+ */
 @Composable
 fun KoogAgentDiagram(
     accent: Color,
@@ -79,7 +92,7 @@ fun KoogAgentDiagram(
 ) {
     val palette = tokens
     val mono = plexMonoFamily()
-    val measurer = rememberTextMeasurer()
+    val measurer = rememberTextMeasurer(cacheSize = 2 * Node.entries.size + EDGES.size)
     val nodeStyle = remember(mono, palette.fg1) {
         TextStyle(
             fontFamily = mono,
@@ -98,222 +111,193 @@ fun KoogAgentDiagram(
             textAlign = TextAlign.Center,
         )
     }
+    val colors = remember(palette, accent) {
+        DiagramColors(
+            nodeFill = palette.paper,
+            nodeStroke = accent.copy(alpha = if (palette.isDark) 0.55f else 0.40f),
+            edge = palette.fg3.copy(alpha = 0.7f),
+            loopEdge = accent.copy(alpha = if (palette.isDark) 0.75f else 0.65f),
+            labelFill = palette.bgSubtle,
+        )
+    }
 
     Canvas(modifier = modifier.fillMaxSize()) {
-        val w = size.width
-        val h = size.height
-        val nodeW = w * 0.20f
-        val nodeH = (h * 0.10f).coerceAtLeast(26.dp.toPx())
-        val cornerR = 6.dp.toPx()
-        val strokeW = 1.2.dp.toPx()
-        val borderW = 1.dp.toPx()
+        val portrait = size.height > size.width
+        val columnWidth = size.width * (if (portrait) 0.34f else 0.20f)
+        val labelPadding = 12.dp.toPx()
+
+        val singleLine = Node.entries.map { measurer.measure(it.label, nodeStyle, softWrap = false, maxLines = 1) }
+        val widestLabel = singleLine.maxOf { it.size.width } + 2 * labelPadding
+        // A portrait box cannot afford columns as wide as the longest label, so the labels wrap instead.
+        val wrap = portrait && widestLabel > columnWidth
+        val labels = if (wrap) Node.entries.map { measurer.measure(it.wrappedLabel, nodeStyle) } else singleLine
+        val nodeSize = Size(
+            width = if (wrap) columnWidth else max(columnWidth, widestLabel),
+            height = max(size.height * 0.10f, labels.maxOf { it.size.height } + 14.dp.toPx()),
+        )
+
+        fun rectOf(node: Node): Rect {
+            val cx = node.x * size.width
+            val cy = node.y * size.height
+            val halfWidth = nodeSize.width / 2f
+            val halfHeight = nodeSize.height / 2f
+            return Rect(cx - halfWidth, cy - halfHeight, cx + halfWidth, cy + halfHeight)
+        }
+
+        val strokeWidth = 1.2.dp.toPx()
         val arrowSize = 7.dp.toPx()
 
-        val nodeBg = palette.paper
-        val nodeBorder = accent.copy(alpha = if (palette.isDark) 0.55f else 0.40f)
-        val edgeColor = palette.fg3.copy(alpha = 0.7f)
-        val backEdgeColor = accent.copy(alpha = if (palette.isDark) 0.75f else 0.65f)
-        val labelBg = palette.bgSubtle
-
-        fun rectOf(node: DNode): Rect {
-            val cx = node.cx * w
-            val cy = node.cy * h
-            return Rect(cx - nodeW / 2f, cy - nodeH / 2f, cx + nodeW / 2f, cy + nodeH / 2f)
-        }
-
         for (edge in EDGES) {
-            val from = NODES_BY_ID.getValue(edge.from)
-            val to = NODES_BY_ID.getValue(edge.to)
-            val fromRect = rectOf(from)
-            val toRect = rectOf(to)
-            val color = if (edge.kind == EdgeKind.Forward) edgeColor else backEdgeColor
-            when (edge.kind) {
-                EdgeKind.Forward -> drawForwardEdge(
-                    measurer, edge.label, fromRect, toRect,
-                    color, strokeW, arrowSize, edgeLabelStyle, labelBg,
-                )
-                EdgeKind.BackLeft -> drawBackEdgeLeft(
-                    measurer, edge.label, fromRect, toRect,
-                    color, strokeW, arrowSize, edgeLabelStyle, labelBg,
-                )
-                EdgeKind.BackRight -> drawBackEdgeRight(
-                    measurer, edge.label, fromRect, toRect,
-                    color, strokeW, arrowSize, edgeLabelStyle, labelBg,
-                )
+            val from = rectOf(edge.from)
+            val to = rectOf(edge.to)
+            val text = measurer.measure(edge.label, edgeLabelStyle)
+            val color = if (edge.route == EdgeRoute.Straight) colors.edge else colors.loopEdge
+            val label = when (edge.route) {
+                EdgeRoute.Straight -> drawStraightEdge(from, to, text, color, strokeWidth, arrowSize)
+                EdgeRoute.LoopLeft -> drawLoopLeft(from, to, text, color, strokeWidth, arrowSize)
+                EdgeRoute.LoopRight -> drawLoopRight(from, to, text, color, strokeWidth, arrowSize)
             }
+            drawEdgeLabel(label, colors.labelFill)
         }
 
-        for (node in NODES) {
-            drawDiagNode(
-                measurer = measurer,
-                node = node,
-                rect = rectOf(node),
-                style = nodeStyle,
-                bg = nodeBg,
-                border = nodeBorder,
-                borderWidth = borderW,
-                cornerRadius = cornerR,
-            )
+        Node.entries.forEachIndexed { index, node ->
+            drawNode(node.shape, rectOf(node), labels[index], colors)
         }
     }
 }
 
-private fun DrawScope.drawForwardEdge(
-    measurer: TextMeasurer,
-    label: String,
-    fromRect: Rect,
-    toRect: Rect,
+private fun DrawScope.drawStraightEdge(
+    from: Rect,
+    to: Rect,
+    text: TextLayoutResult,
     color: Color,
     strokeWidth: Float,
     arrowSize: Float,
-    labelStyle: TextStyle,
-    labelBg: Color,
-) {
-    val start = rectExit(fromRect, toRect.center)
-    val end = rectExit(toRect, fromRect.center)
+): EdgeLabel {
+    val start = from.exitTowards(to.center)
+    val end = to.exitTowards(from.center)
     drawLine(color = color, start = start, end = end, strokeWidth = strokeWidth)
-    val angle = atan2(end.y - start.y, end.x - start.x)
-    drawArrowhead(end, angle, color, arrowSize)
-    val mid = Offset((start.x + end.x) / 2f, (start.y + end.y) / 2f)
-    drawEdgeLabel(measurer, label, mid, labelStyle, labelBg)
+    drawArrowhead(tip = end, angle = atan2(end.y - start.y, end.x - start.x), color = color, size = arrowSize)
+
+    val middle = (start + end) / 2f
+    if (from.center.x == to.center.x) return EdgeLabel(text, middle)
+    // The two branches leave the same node and mirror each other: keep each label on its own side
+    // of the axis so the pair never collides, however narrow the canvas gets.
+    val axis = size.width / 2f
+    val reach = (text.size.width + LabelGap.toPx()) / 2f + LabelPaddingX.toPx()
+    val x = if (abs(middle.x - axis) < reach) axis + sign(to.center.x - axis) * reach else middle.x
+    return EdgeLabel(text, Offset(x, middle.y))
 }
 
-private fun DrawScope.drawBackEdgeLeft(
-    measurer: TextMeasurer,
-    label: String,
-    fromRect: Rect,
-    toRect: Rect,
+private fun DrawScope.drawLoopLeft(
+    from: Rect,
+    to: Rect,
+    text: TextLayoutResult,
     color: Color,
     strokeWidth: Float,
     arrowSize: Float,
-    labelStyle: TextStyle,
-    labelBg: Color,
-) {
-    val start = Offset(fromRect.left, fromRect.center.y)
-    val end = Offset(toRect.left, toRect.center.y)
-    val bulge = size.width * 0.09f
+): EdgeLabel {
+    val start = from.centerLeft
+    val end = to.centerLeft
+    // Stay inside the canvas when the column sits close to its left edge.
+    val bulge = min(size.width * 0.09f, start.x - 10.dp.toPx())
     val c1 = Offset(start.x - bulge, start.y)
     val c2 = Offset(end.x - bulge, end.y)
-    val path = Path().apply {
-        moveTo(start.x, start.y)
-        cubicTo(c1.x, c1.y, c2.x, c2.y, end.x, end.y)
-    }
-    drawPath(path, color = color, style = Stroke(width = strokeWidth))
-    val angle = atan2(end.y - c2.y, end.x - c2.x)
-    drawArrowhead(end, angle, color, arrowSize)
-    drawEdgeLabel(measurer, label, cubicAt(start, c1, c2, end, 0.5f), labelStyle, labelBg)
+    drawLoop(start, c1, c2, end, color, strokeWidth, arrowSize)
+
+    val center = cubicAt(start, c1, c2, end, 0.5f)
+    val half = text.size.width / 2f + LabelPaddingX.toPx()
+    val fits = center.x - half >= 0f && center.x + half <= from.left - LabelGap.toPx()
+    return EdgeLabel(text, center, vertical = !fits)
 }
 
-private fun DrawScope.drawBackEdgeRight(
-    measurer: TextMeasurer,
-    label: String,
-    fromRect: Rect,
-    toRect: Rect,
+private fun DrawScope.drawLoopRight(
+    from: Rect,
+    to: Rect,
+    text: TextLayoutResult,
     color: Color,
     strokeWidth: Float,
     arrowSize: Float,
-    labelStyle: TextStyle,
-    labelBg: Color,
+): EdgeLabel {
+    val start = from.centerRight
+    val end = to.centerLeft
+    // The curve runs up between the two columns; cap the bulges so it cannot swing past the gap.
+    val gap = end.x - start.x
+    val c1 = Offset(start.x + min(size.width * 0.10f, gap * 0.85f), start.y)
+    val c2 = Offset(end.x - min(size.width * 0.05f, gap * 0.45f), end.y)
+    drawLoop(start, c1, c2, end, color, strokeWidth, arrowSize)
+
+    val center = cubicAt(start, c1, c2, end, 0.5f)
+    val half = text.size.width / 2f + LabelPaddingX.toPx()
+    val fits = center.x - half >= from.right + LabelGap.toPx() && center.x + half <= to.left - LabelGap.toPx()
+    return EdgeLabel(text, center, vertical = !fits)
+}
+
+private fun DrawScope.drawLoop(
+    start: Offset,
+    c1: Offset,
+    c2: Offset,
+    end: Offset,
+    color: Color,
+    strokeWidth: Float,
+    arrowSize: Float,
 ) {
-    val start = Offset(fromRect.right, fromRect.center.y)
-    val end = Offset(toRect.left, toRect.center.y)
-    val bulgeOut = size.width * 0.10f
-    val bulgeIn = size.width * 0.05f
-    val c1 = Offset(start.x + bulgeOut, start.y)
-    val c2 = Offset(end.x - bulgeIn, end.y)
     val path = Path().apply {
         moveTo(start.x, start.y)
         cubicTo(c1.x, c1.y, c2.x, c2.y, end.x, end.y)
     }
     drawPath(path, color = color, style = Stroke(width = strokeWidth))
-    val angle = atan2(end.y - c2.y, end.x - c2.x)
-    drawArrowhead(end, angle, color, arrowSize)
-    drawEdgeLabel(measurer, label, cubicAt(start, c1, c2, end, 0.5f), labelStyle, labelBg)
+    drawArrowhead(tip = end, angle = atan2(end.y - c2.y, end.x - c2.x), color = color, size = arrowSize)
 }
 
 private fun cubicAt(p0: Offset, p1: Offset, p2: Offset, p3: Offset, t: Float): Offset {
     val u = 1f - t
-    val x = u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x
-    val y = u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y
-    return Offset(x, y)
+    return p0 * (u * u * u) + p1 * (3 * u * u * t) + p2 * (3 * u * t * t) + p3 * (t * t * t)
 }
 
-private fun rectExit(rect: Rect, towards: Offset): Offset {
-    val cx = rect.center.x
-    val cy = rect.center.y
-    val dx = towards.x - cx
-    val dy = towards.y - cy
-    if (dx == 0f && dy == 0f) return rect.center
-    val halfW = rect.width / 2f
-    val halfH = rect.height / 2f
-    val tx = if (dx != 0f) halfW / abs(dx) else Float.POSITIVE_INFINITY
-    val ty = if (dy != 0f) halfH / abs(dy) else Float.POSITIVE_INFINITY
-    val t = min(tx, ty)
-    return Offset(cx + dx * t, cy + dy * t)
+/** The point where a ray from this rectangle's centre towards [target] crosses its border. */
+private fun Rect.exitTowards(target: Offset): Offset {
+    val delta = target - center
+    if (delta == Offset.Zero) return center
+    val tx = if (delta.x != 0f) width / 2f / abs(delta.x) else Float.POSITIVE_INFINITY
+    val ty = if (delta.y != 0f) height / 2f / abs(delta.y) else Float.POSITIVE_INFINITY
+    return center + delta * min(tx, ty)
 }
 
-private fun DrawScope.drawArrowhead(
-    tip: Offset,
-    angle: Float,
-    color: Color,
-    size: Float,
-) {
+private fun DrawScope.drawArrowhead(tip: Offset, angle: Float, color: Color, size: Float) {
     val back = angle + PI.toFloat()
     val spread = 0.45f
-    val a1 = back - spread
-    val a2 = back + spread
     val path = Path().apply {
         moveTo(tip.x, tip.y)
-        lineTo(tip.x + cos(a1) * size, tip.y + sin(a1) * size)
-        lineTo(tip.x + cos(a2) * size, tip.y + sin(a2) * size)
+        lineTo(tip.x + cos(back - spread) * size, tip.y + sin(back - spread) * size)
+        lineTo(tip.x + cos(back + spread) * size, tip.y + sin(back + spread) * size)
         close()
     }
     drawPath(path, color = color)
 }
 
-private fun DrawScope.drawDiagNode(
-    measurer: TextMeasurer,
-    node: DNode,
-    rect: Rect,
-    style: TextStyle,
-    bg: Color,
-    border: Color,
-    borderWidth: Float,
-    cornerRadius: Float,
-) {
-    when (node.shape) {
+private fun DrawScope.drawNode(shape: NodeShape, rect: Rect, label: TextLayoutResult, colors: DiagramColors) {
+    val border = Stroke(width = 1.dp.toPx())
+    when (shape) {
         NodeShape.Rect -> {
-            drawRoundRect(
-                color = bg,
-                topLeft = Offset(rect.left, rect.top),
-                size = Size(rect.width, rect.height),
-                cornerRadius = CornerRadius(cornerRadius),
-            )
-            drawRoundRect(
-                color = border,
-                topLeft = Offset(rect.left, rect.top),
-                size = Size(rect.width, rect.height),
-                cornerRadius = CornerRadius(cornerRadius),
-                style = Stroke(width = borderWidth),
-            )
+            val corner = CornerRadius(6.dp.toPx())
+            drawRoundRect(colors.nodeFill, rect.topLeft, rect.size, corner)
+            drawRoundRect(colors.nodeStroke, rect.topLeft, rect.size, corner, style = border)
         }
+
         NodeShape.Hex -> {
             val path = hexPath(rect)
-            drawPath(path, color = bg)
-            drawPath(path, color = border, style = Stroke(width = borderWidth))
+            drawPath(path, color = colors.nodeFill)
+            drawPath(path, color = colors.nodeStroke, style = border)
         }
     }
-    val padPx = 8.dp.toPx()
-    val maxTextW = (rect.width - padPx * 2f).coerceAtLeast(4f).toInt()
-    val measured = measurer.measure(
-        text = node.label,
-        style = style,
-        constraints = Constraints(maxWidth = maxTextW),
-        maxLines = 2,
+    drawText(
+        textLayoutResult = label,
+        topLeft = Offset(
+            x = rect.left + (rect.width - label.size.width) / 2f,
+            y = rect.top + (rect.height - label.size.height) / 2f,
+        ),
     )
-    val tx = rect.left + (rect.width - measured.size.width) / 2f
-    val ty = rect.top + (rect.height - measured.size.height) / 2f
-    drawText(measured, topLeft = Offset(tx, ty))
 }
 
 private fun hexPath(rect: Rect): Path {
@@ -329,25 +313,33 @@ private fun hexPath(rect: Rect): Path {
     }
 }
 
-private fun DrawScope.drawEdgeLabel(
-    measurer: TextMeasurer,
-    text: String,
-    center: Offset,
-    style: TextStyle,
-    bg: Color,
-) {
-    val measured = measurer.measure(text = text, style = style)
-    val px = 5.dp.toPx()
-    val py = 2.dp.toPx()
-    val w = measured.size.width.toFloat()
-    val h = measured.size.height.toFloat()
-    val left = center.x - w / 2f
-    val top = center.y - h / 2f
+private val LabelPaddingX = 5.dp
+private val LabelPaddingY = 2.dp
+
+/** Clearance kept between an edge label and whatever it must not touch. */
+private val LabelGap = 6.dp
+
+private fun DrawScope.drawEdgeLabel(label: EdgeLabel, fill: Color) {
+    if (label.vertical) {
+        rotate(degrees = -90f, pivot = label.center) { drawHorizontalLabel(label, fill) }
+    } else {
+        drawHorizontalLabel(label, fill)
+    }
+}
+
+private fun DrawScope.drawHorizontalLabel(label: EdgeLabel, fill: Color) {
+    val text = label.layout
+    val width = text.size.width.toFloat()
+    val height = text.size.height.toFloat()
+    val left = label.center.x - width / 2f
+    val top = label.center.y - height / 2f
+    val px = LabelPaddingX.toPx()
+    val py = LabelPaddingY.toPx()
     drawRoundRect(
-        color = bg,
+        color = fill,
         topLeft = Offset(left - px, top - py),
-        size = Size(w + px * 2f, h + py * 2f),
+        size = Size(width + px * 2f, height + py * 2f),
         cornerRadius = CornerRadius(3.dp.toPx()),
     )
-    drawText(measured, topLeft = Offset(left, top))
+    drawText(text, topLeft = Offset(left, top))
 }

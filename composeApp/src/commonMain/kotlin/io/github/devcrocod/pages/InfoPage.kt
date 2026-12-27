@@ -12,11 +12,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.devcrocod.components.*
-import io.github.devcrocod.data.SocialLinks
 import io.github.devcrocod.icons.PortfolioIcons
-import io.github.devcrocod.platform.openExternalUrl
 import io.github.devcrocod.theme.*
 import org.jetbrains.compose.resources.painterResource
 import portfolio.composeapp.generated.resources.Res
@@ -57,14 +57,7 @@ fun InfoPage(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(blockGap()))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PillLink(
-                text = "github",
-                onClick = { openExternalUrl(SocialLinks.GitHub) },
-            )
-            PillLink(
-                text = "linkedin",
-                onClick = { openExternalUrl(SocialLinks.LinkedIn) },
-            )
+            SocialPills()
         }
 
         Spacer(Modifier.height(sectionGap()))
@@ -75,10 +68,9 @@ fun InfoPage(modifier: Modifier = Modifier) {
             color = tokens.fg1,
         )
         Spacer(Modifier.height(blockGap()))
-        Grid(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Top,
-        ) {
+        // On a phone the groups stack in one column, so the gap between rows stays wide there
+        // instead of shrinking together with the gutter.
+        Grid(modifier = Modifier.fillMaxWidth(), rowGap = Spacing.GridGap) {
             SKILLS.forEach { group ->
                 Column(
                     modifier = Modifier.span(compact = 4, medium = 4, expanded = 2),
@@ -108,7 +100,7 @@ fun InfoPage(modifier: Modifier = Modifier) {
                         }
                     }
                 }
-                Box(modifier = Modifier.span(0, 0, 1))
+                GridOffset(expanded = 1)
             }
         }
     }
@@ -132,17 +124,14 @@ private fun InfoHeroCompact() {
 
 @Composable
 private fun InfoHeroRegular() {
-    Grid(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
-    ) {
+    Grid(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.span(compact = 4, medium = 8, expanded = 7)) {
             InfoBodyText()
             Spacer(Modifier.height(blockGap()))
             DownloadResumePill()
         }
 
-        Box(modifier = Modifier.span(0, 0, 2))
+        GridOffset(expanded = 2)
 
         Box(
             modifier = Modifier.span(compact = 4, medium = 3, expanded = 3),
@@ -164,9 +153,10 @@ private fun InfoBodyText() {
 
 @Composable
 private fun DownloadResumePill() {
+    val uriHandler = LocalUriHandler.current
     PillLink(
         text = "download resume",
-        onClick = { openExternalUrl("PG_resume.pdf") },
+        onClick = { uriHandler.openUri("PG_resume.pdf") },
         size = PillSize.Lg,
         trailing = {
             Icon(
@@ -180,7 +170,7 @@ private fun DownloadResumePill() {
 }
 
 @Composable
-private fun Portrait(maxWidthDp: androidx.compose.ui.unit.Dp? = null) {
+private fun Portrait(maxWidthDp: Dp? = null) {
     Image(
         painter = painterResource(Res.drawable.portrait),
         contentDescription = "Portrait of Pavel Gorgulov",

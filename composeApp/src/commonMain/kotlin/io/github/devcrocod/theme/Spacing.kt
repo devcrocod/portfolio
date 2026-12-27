@@ -11,13 +11,11 @@ object Spacing {
     val EdgePaddingSmall = 32.dp
     val EdgePaddingLarge = 48.dp
     val MaxContentWidth = 1920.dp
-    val LargeBreakpoint = 800.dp
     val GridGap = 32.dp
     val GridGapCompact = 16.dp
     val GridColumnsCompact = 4
     val GridColumnsMedium = 8
     val GridColumnsLarge = 12
-    val ProseMaxWidth = 720.dp
 
     val SectionGapMobile = 48.dp
     val SectionGapTablet = 72.dp

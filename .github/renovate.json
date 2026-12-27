@@ -15,8 +15,8 @@
   "configMigration": true,
   "packageRules": [
     {
-      "description": "Allow unstable (rc/alpha/beta/dev/milestone) versions by default.",
-      "matchManagers": ["gradle", "github-actions"],
+      "description": "Allow unstable (rc/alpha/beta/dev/milestone) versions of libraries by default. Actions and the Gradle wrapper stay on stable releases.",
+      "matchManagers": ["gradle"],
       "matchPackageNames": ["*"],
       "ignoreUnstable": false,
       "respectLatest": false
@@ -40,19 +40,6 @@
       ],
       "ignoreUnstable": true,
       "respectLatest": true
-    },
-    {
-      "description": "kotlinx-datetime — stable releases only, never the `-0.6.x-compat` variants (Maven ordering ranks them above the real release).",
-      "groupName": "kotlinx-datetime",
-      "matchPackageNames": ["org.jetbrains.kotlinx:kotlinx-datetime"],
-      "allowedVersions": "!/-compat$/",
-      "ignoreUnstable": true,
-      "respectLatest": true
-    },
-    {
-      "description": "AndroidX Lifecycle (JetBrains MPP fork).",
-      "groupName": "AndroidX Lifecycle",
-      "matchPackageNames": ["org.jetbrains.androidx.lifecycle:**"]
     },
     {
       "description": "Haze blur library family.",

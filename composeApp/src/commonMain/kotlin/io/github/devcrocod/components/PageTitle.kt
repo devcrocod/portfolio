@@ -36,7 +36,7 @@ fun PageTitle(
             Text(
                 text = count.toString(),
                 fontSize = countSize.sp,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.Normal,
                 color = tokens.fg2,
                 modifier = Modifier.padding(top = countTopPad.dp),
             )
