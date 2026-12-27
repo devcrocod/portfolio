@@ -23,6 +23,8 @@ actual suspend fun copyToClipboard(text: String): Boolean =
         false
     }
 
+actual fun currentYear(): Int = js("new Date().getFullYear()")
+
 actual fun setDocumentTitle(title: String) {
     document.title = title
 }

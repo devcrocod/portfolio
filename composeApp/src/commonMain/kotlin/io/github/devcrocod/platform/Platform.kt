@@ -5,6 +5,9 @@ expect fun openExternalUrl(url: String)
 /** Puts [text] on the system clipboard. Returns whether it got there: the browser may refuse. */
 expect suspend fun copyToClipboard(text: String): Boolean
 
+/** The calendar year on the visitor's clock. */
+expect fun currentYear(): Int
+
 /** Sets the title of the browser tab. */
 expect fun setDocumentTitle(title: String)
 

@@ -16,6 +16,7 @@ import androidx.compose.ui.zIndex
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import io.github.devcrocod.chrome.*
+import io.github.devcrocod.data.SITE_NAME
 import io.github.devcrocod.data.findProject
 import io.github.devcrocod.nav.PageHost
 import io.github.devcrocod.nav.Route
@@ -139,8 +140,6 @@ private fun Page(route: Route, router: Router) {
 private const val LayerNavBackdrop = 1f
 private const val LayerNav = 2f
 private const val LayerDrawer = 3f
-
-private const val SITE_NAME = "Pavel Gorgulov"
 
 private fun Route.documentTitle(): String = when (this) {
     Route.Home -> "$SITE_NAME · Kotlin developer"

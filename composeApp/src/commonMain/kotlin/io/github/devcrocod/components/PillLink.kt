@@ -80,7 +80,8 @@ fun PillLink(
         Row(
             modifier = modifier
                 .focusRing(interactionSource, ShapePill)
-                // Intentional override of "No glow" rule for hero CTAs — see redesign brief.
+                // The design system allows no glow, with this one exception: the pills are the only
+                // calls to action shown at hero scale, and a soft halo on hover carries the eye to them.
                 .accentGlow(active = active, color = accentColor)
                 .clip(ShapePill)
                 .background(color = bgColor, shape = ShapePill)

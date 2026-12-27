@@ -22,18 +22,15 @@ import io.github.devcrocod.components.interaction.focusRing
 import io.github.devcrocod.components.interaction.interactive
 import io.github.devcrocod.components.interaction.rememberInteractiveSource
 import io.github.devcrocod.data.PrimaryNav
+import io.github.devcrocod.data.SITE_NAME
 import io.github.devcrocod.data.SocialLinks
 import io.github.devcrocod.icons.PortfolioIcons
 import io.github.devcrocod.nav.Route
+import io.github.devcrocod.platform.currentYear
 import io.github.devcrocod.platform.openExternalUrl
 import io.github.devcrocod.theme.*
-import kotlinx.datetime.TimeZoneContext
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 
-private val currentYear: Int = Clock.System.now()
-    .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
-    .year
+private val Copyright = "© $SITE_NAME · ${currentYear()}"
 
 @Composable
 fun Footer(onNavigate: (Route) -> Unit, modifier: Modifier = Modifier) {
@@ -84,7 +81,7 @@ private fun FooterCompact(onNavigate: (Route) -> Unit) {
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            text = "© Pavel Gorgulov · $currentYear",
+            text = Copyright,
             style = type.eyebrow,
             color = tokens.fg2,
         )
@@ -103,7 +100,7 @@ private fun FooterRegular(onNavigate: (Route) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "© Pavel Gorgulov · $currentYear",
+                text = Copyright,
                 style = type.eyebrow,
                 color = tokens.fg1,
             )
