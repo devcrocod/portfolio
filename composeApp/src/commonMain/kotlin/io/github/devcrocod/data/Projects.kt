@@ -13,6 +13,9 @@ enum class ProjectRole(val display: String) {
     Contributor("Contributor"),
 }
 
+/** Illustrations a project page can show in its hero panel. */
+enum class ProjectDiagram { KoogAgentLoop }
+
 data class Project(
     val id: String,
     val repo: String,
@@ -29,7 +32,7 @@ data class Project(
     val snippet: String,
     val tags: List<String> = listOf("Kotlin"),
     val num: String = "—",
-    val coverLabel: String? = null,
+    val diagram: ProjectDiagram? = null,
 )
 
 val FEATURED: List<Project> = listOf(
@@ -57,6 +60,7 @@ val agent = AIAgent(
 agent.run("Plan a 3-day trip to Lisbon")""",
         tags = listOf("Kotlin", "Multiplatform", "Agents", "LLM"),
         num = "01",
+        diagram = ProjectDiagram.KoogAgentLoop,
     ),
     Project(
         id = "kotlin-sdk",

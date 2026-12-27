@@ -163,19 +163,16 @@ fun ProjectDetailPage(
 
         Spacer(Modifier.height(tagsGap))
 
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (t in project.tags) Tag(text = t, size = TagSize.Md)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            for (tag in project.tags) Tag(text = tag, size = TagSize.Md)
         }
 
         Spacer(Modifier.height(heroGap))
 
-        HeroPlaceholder(
-            project = project,
-            modifier = Modifier.fillMaxWidth(),
-            overlay = if (project.id == "koog") {
-                { KoogAgentDiagram(accent = project.accent, modifier = Modifier.matchParentSize()) }
-            } else null,
-        )
+        ProjectHero(project = project, modifier = Modifier.fillMaxWidth())
 
         Spacer(Modifier.height(overviewTopGap))
 

@@ -77,6 +77,8 @@ fun Tag(
             text = text.uppercase(),
             style = s.style,
             color = fg,
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }
