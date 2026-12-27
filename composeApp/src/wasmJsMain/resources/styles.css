@@ -1,10 +1,23 @@
+/* The colours the app paints with (theme/Tokens.kt: paper and fg1), for what shows before it starts. */
+:root {
+    --paper: #0E0E10;
+    --ink: #F4F4F2;
+    color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+    --paper: #FDFDFC;
+    --ink: #19191C;
+    color-scheme: light;
+}
+
 html, body {
     width: 100%;
     height: 100%;
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background: #19191C;
+    background: var(--paper);
 }
 
 body > canvas {

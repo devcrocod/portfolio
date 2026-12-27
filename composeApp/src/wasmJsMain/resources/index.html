@@ -8,6 +8,13 @@
     <meta name="color-scheme" content="dark light">
     <title>Pavel Gorgulov · Kotlin developer</title>
     <link rel="icon" type="image/svg+xml" href="kotlin-mark.svg">
+    <script>
+        // Paints the page in the visitor's saved theme before the app loads. Dark is the default.
+        try {
+            var theme = localStorage.getItem('theme');
+            if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) { /* site data is blocked: stay with the default */ }
+    </script>
     <link type="text/css" rel="stylesheet" href="styles.css">
     <script type="application/javascript" src="composeApp.js"></script>
 </head>

@@ -26,6 +26,8 @@ import io.github.devcrocod.pages.InfoPage
 import io.github.devcrocod.pages.NotFoundPage
 import io.github.devcrocod.pages.ProjectDetailPage
 import io.github.devcrocod.pages.WorkPage
+import io.github.devcrocod.platform.saveDarkTheme
+import io.github.devcrocod.platform.savedDarkTheme
 import io.github.devcrocod.platform.setDocumentTitle
 import io.github.devcrocod.theme.*
 
@@ -34,7 +36,8 @@ fun App() {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val sizeClass = maxWidth.toWindowSize()
         CompositionLocalProvider(LocalWindowSize provides sizeClass) {
-            var darkTheme by remember { mutableStateOf(true) }
+            // Dark unless the visitor has picked otherwise; the system setting is deliberately not consulted.
+            var darkTheme by remember { mutableStateOf(savedDarkTheme() ?: true) }
             var drawerOpen by remember { mutableStateOf(false) }
 
             LaunchedEffect(sizeClass) {
@@ -65,7 +68,10 @@ fun App() {
                             currentRoute = router.route,
                             onNavigate = router::navigate,
                             isDark = darkTheme,
-                            onToggleDark = { darkTheme = !darkTheme },
+                            onToggleDark = {
+                                darkTheme = !darkTheme
+                                saveDarkTheme(darkTheme)
+                            },
                             menuOpen = drawerOpen,
                             onMenuClick = { drawerOpen = true },
                             modifier = Modifier
