@@ -52,12 +52,13 @@ private object GridScopeInstance : GridScope {
  * Lays its children out in rows on a grid of 4, 8 or 12 columns, by window size. A child that does not fit
  * into what is left of a row starts the next one, and every child of a row gets the height of the tallest.
  *
- * @param gap the space between columns and between rows.
+ * @param gap the space between columns, and between rows too unless [rowGap] says otherwise.
  */
 @Composable
 fun Grid(
     modifier: Modifier = Modifier,
     gap: Dp = gridGap(),
+    rowGap: Dp = gap,
     content: @Composable GridScope.() -> Unit,
 ) {
     val ws = windowSize
@@ -67,6 +68,7 @@ fun Grid(
         content = { GridScopeInstance.content() },
     ) { measurables, constraints ->
         val gapPx = gap.roundToPx()
+        val rowGapPx = rowGap.roundToPx()
         val maxWidth = constraints.maxWidth
         val colWidth = ((maxWidth - (totalCols - 1) * gapPx) / totalCols).coerceAtLeast(0)
 
@@ -91,7 +93,7 @@ fun Grid(
         val placeables = rows.mapIndexed { r, row ->
             row.map { measurables[it].measure(Constraints.fixed(widths[it], rowHeights[r])) }
         }
-        val height = rowHeights.sum() + (rows.size - 1).coerceAtLeast(0) * gapPx
+        val height = rowHeights.sum() + (rows.size - 1).coerceAtLeast(0) * rowGapPx
 
         layout(maxWidth, height) {
             var y = 0
@@ -101,7 +103,7 @@ fun Grid(
                     placeables[r][k].place(x = column * (colWidth + gapPx), y = y)
                     column += spans[i]
                 }
-                y += rowHeights[r] + gapPx
+                y += rowHeights[r] + rowGapPx
             }
         }
     }

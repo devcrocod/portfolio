@@ -68,7 +68,9 @@ fun InfoPage(modifier: Modifier = Modifier) {
             color = tokens.fg1,
         )
         Spacer(Modifier.height(blockGap()))
-        Grid(modifier = Modifier.fillMaxWidth()) {
+        // On a phone the groups stack in one column, so the gap between rows stays wide there
+        // instead of shrinking together with the gutter.
+        Grid(modifier = Modifier.fillMaxWidth(), rowGap = Spacing.GridGap) {
             SKILLS.forEach { group ->
                 Column(
                     modifier = Modifier.span(compact = 4, medium = 4, expanded = 2),
