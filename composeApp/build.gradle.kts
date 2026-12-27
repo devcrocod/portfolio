@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
@@ -19,6 +20,22 @@ kotlin {
             commonWebpackConfig {
                 outputFileName = "composeApp.js"
             }
+            testTask {
+                useKarma {
+                    // Chrome's sandbox needs privileges that CI runners do not hand out.
+                    if (providers.environmentVariable("CI").isPresent) {
+                        useChromeHeadlessNoSandbox()
+                    } else {
+                        useChromeHeadless()
+                    }
+                }
+                // Makes the log say what a failed test expected and what it got, not only its name:
+                // on CI the log is all there is. The stack trace is Wasm frames with no line numbers.
+                testLogging {
+                    exceptionFormat = TestExceptionFormat.FULL
+                    showStackTraces = false
+                }
+            }
         }
         binaries.executable()
     }
@@ -33,6 +50,9 @@ kotlin {
             implementation(libs.haze)
             implementation(libs.haze.blur)
             implementation(libs.haze.blur.materials)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
         }
     }
 }

@@ -20,6 +20,14 @@ Requires JDK 21 or newer (CI builds with JDK 25).
 
 Then open the URL Gradle prints (usually http://localhost:8080).
 
+## Test
+
+```sh
+./gradlew :composeApp:wasmJsBrowserTest
+```
+
+The tests run in headless Chrome, which has to be installed.
+
 ## Build
 
 ```sh
@@ -33,7 +41,8 @@ run `./gradlew kotlinWasmUpgradeYarnLock`. The lock file is local and is not com
 
 ## Deploy
 
-A push to `master` builds the site and publishes it to GitHub Pages; the workflow is in `.github/workflows`.
+A push to `master` tests and builds the site and publishes it to GitHub Pages; a failed test stops the publication.
+Pull requests are tested and built too. Both workflows are in `.github/workflows`.
 
 The app is a single page with its own router. So that a direct link such as `/work` or `/project/koog`
 answers 200 instead of falling back to `404.html`, the deploy step copies `index.html` once per route.

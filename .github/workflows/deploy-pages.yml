@@ -35,8 +35,10 @@ jobs:
         id: pages
         uses: actions/configure-pages@v6.0.0
 
-      - name: Build Wasm browser distribution
-        run: ./gradlew :composeApp:wasmJsBrowserDistribution --no-daemon --stacktrace
+      # A failed test fails this step, so nothing is published and the live site stays as it is.
+      # The tests run in the headless Chrome that the runner image ships with.
+      - name: Run tests and build the Wasm distribution
+        run: ./gradlew :composeApp:wasmJsBrowserTest :composeApp:wasmJsBrowserDistribution --no-daemon --stacktrace
 
       # Pages answers an unknown path with 404.html: the app loads and shows the right page, but the
       # response still says 404, and link previews and crawlers believe it. A copy of index.html
