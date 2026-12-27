@@ -29,7 +29,7 @@ fun CodeBlock(
     var copied by remember { mutableStateOf(false) }
     val isDark = tokens.isDark
     val annotated = remember(code, isDark) {
-        kotlinTokens(code, if (isDark) CodeDarkPalette else CodeLightPalette)
+        highlightKotlin(code, if (isDark) CodeDarkPalette else CodeLightPalette)
     }
     val bg = if (isDark) CodeDarkPalette.bg else CodeLightPalette.bg
     val fg = if (isDark) CodeDarkPalette.fg else CodeLightPalette.fg

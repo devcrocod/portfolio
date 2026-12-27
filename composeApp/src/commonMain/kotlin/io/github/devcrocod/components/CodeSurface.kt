@@ -27,7 +27,7 @@ fun CodeSurface(
 ) {
     val isDark = tokens.isDark
     val annotated = remember(snippet, isDark) {
-        kotlinTokens(snippet, if (isDark) CodeDarkPalette else CodeLightPalette)
+        highlightKotlin(snippet, if (isDark) CodeDarkPalette else CodeLightPalette)
     }
     val ws = windowSize
     val padX = if (big) 26.dp else 22.dp
