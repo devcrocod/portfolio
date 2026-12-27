@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import io.github.devcrocod.components.PillLink
 import io.github.devcrocod.components.interaction.collectIsActiveAsState
@@ -77,7 +78,9 @@ fun MobileNavDrawer(
                     translationX = size.width * (1f - panelProgress)
                 }
                 .background(color = tokens.paper)
-                .border(width = 1.dp, color = tokens.border),
+                .border(width = 1.dp, color = tokens.border)
+                // Keeps a tap on the panel itself from reaching the backdrop behind it and closing the menu.
+                .pointerInput(Unit) {},
         ) {
             Column(
                 modifier = Modifier

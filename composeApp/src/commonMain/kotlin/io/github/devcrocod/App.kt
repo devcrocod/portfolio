@@ -1,6 +1,8 @@
 package io.github.devcrocod
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -80,7 +82,14 @@ fun App() {
                             onMenuClick = { drawerOpen = true },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .align(Alignment.TopCenter),
+                                .align(Alignment.TopCenter)
+                                // The bar lies over the page. Scrolling the page from here keeps the wheel
+                                // and touch drags working on it, and stops clicks from reaching what is underneath.
+                                .scrollable(
+                                    state = router.entry.scrollState,
+                                    orientation = Orientation.Vertical,
+                                    reverseDirection = true,
+                                ),
                         )
                         MobileNavDrawer(
                             open = drawerOpen,

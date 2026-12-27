@@ -18,7 +18,10 @@ import androidx.compose.ui.unit.dp
 import io.github.devcrocod.platform.copyToClipboard
 import io.github.devcrocod.theme.*
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
+
+private enum class CopyStatus(val label: String) { Idle("Copy"), Copied("Copied"), Failed("Failed") }
 
 @Composable
 fun CodeBlock(
@@ -26,7 +29,8 @@ fun CodeBlock(
     code: String,
     modifier: Modifier = Modifier,
 ) {
-    var copied by remember { mutableStateOf(false) }
+    var copyStatus by remember { mutableStateOf(CopyStatus.Idle) }
+    val scope = rememberCoroutineScope()
     val isDark = tokens.isDark
     val annotated = remember(code, isDark) {
         highlightKotlin(code, if (isDark) CodeDarkPalette else CodeLightPalette)
@@ -35,10 +39,10 @@ fun CodeBlock(
     val fg = if (isDark) CodeDarkPalette.fg else CodeLightPalette.fg
     val scrollNarrow = !windowSize.isExpanded
 
-    LaunchedEffect(copied) {
-        if (copied) {
+    LaunchedEffect(copyStatus) {
+        if (copyStatus != CopyStatus.Idle) {
             delay(1200.milliseconds)
-            copied = false
+            copyStatus = CopyStatus.Idle
         }
     }
 
@@ -65,15 +69,16 @@ fun CodeBlock(
                         .border(width = 1.dp, color = tokens.border, shape = RoundedCornerShape(4.dp))
                         .background(color = tokens.paper, shape = RoundedCornerShape(4.dp))
                         .clickable {
-                            copyToClipboard(code)
-                            copied = true
+                            scope.launch {
+                                copyStatus = if (copyToClipboard(code)) CopyStatus.Copied else CopyStatus.Failed
+                            }
                         }
                         .pointerHoverIcon(PointerIcon.Hand)
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                 ) {
                     DisableSelection {
                         Text(
-                            text = if (copied) "Copied" else "Copy",
+                            text = copyStatus.label,
                             style = type.codeFilename.copy(fontSize = TextUnit(11f, TextUnitType.Sp)),
                             color = tokens.fg2,
                         )
