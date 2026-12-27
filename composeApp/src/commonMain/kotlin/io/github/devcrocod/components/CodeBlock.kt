@@ -36,12 +36,10 @@ fun CodeBlock(
     val scope = rememberCoroutineScope()
     val copySource = rememberInteractiveSource()
     val copyActive by copySource.collectIsActiveAsState()
-    val isDark = tokens.isDark
-    val annotated = remember(code, isDark) {
-        highlightKotlin(code, if (isDark) CodeDarkPalette else CodeLightPalette)
-    }
-    val bg = if (isDark) CodeDarkPalette.bg else CodeLightPalette.bg
-    val fg = if (isDark) CodeDarkPalette.fg else CodeLightPalette.fg
+    val palette = tokens.code
+    val annotated = remember(code, palette) { highlightKotlin(code, palette) }
+    val bg = palette.bg
+    val fg = palette.fg
     val scrollNarrow = !windowSize.isExpanded
 
     LaunchedEffect(copyStatus) {

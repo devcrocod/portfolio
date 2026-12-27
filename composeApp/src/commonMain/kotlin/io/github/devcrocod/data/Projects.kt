@@ -1,7 +1,6 @@
 package io.github.devcrocod.data
 
-import androidx.compose.ui.graphics.Color
-import io.github.devcrocod.theme.KotlinOrange
+import io.github.devcrocod.theme.Accent
 
 enum class ProjectStatus { Stable, Experimental, Archived, Maintained, Active }
 
@@ -17,9 +16,10 @@ enum class ProjectRole(val display: String) {
 enum class ProjectDiagram { KoogAgentLoop }
 
 data class Project(
+    /** Names the project in its address, `/project/<id>`: lowercase letters, digits and hyphens. */
     val id: String,
+    /** The repository on GitHub, as `owner/name`. */
     val repo: String,
-    val href: String,
     val year: String,
     val title: String,
     val kind: String,
@@ -28,18 +28,18 @@ data class Project(
     val status: ProjectStatus? = null,
     val desc: String,
     val overview: String? = null,
-    val accent: Color,
+    val accent: Accent,
     val snippet: String,
     val tags: List<String> = listOf("Kotlin"),
-    val num: String = "—",
     val diagram: ProjectDiagram? = null,
-)
+) {
+    val href: String get() = "https://github.com/$repo"
+}
 
 val FEATURED: List<Project> = listOf(
     Project(
         id = "koog",
         repo = "JetBrains/koog",
-        href = "https://github.com/JetBrains/koog",
         year = "2025",
         title = "Koog",
         kind = "Framework",
@@ -50,7 +50,7 @@ val FEATURED: List<Project> = listOf(
         overview = """Koog is an open-source JetBrains framework for building AI agents designed specifically for the JVM ecosystem. It provides a first-class development experience for both Kotlin and Java developers, featuring an idiomatic, type-safe Kotlin DSL and fluent builder-style Java APIs.
 
 While Java developers can leverage the full power of Koog on the JVM using idiomatic APIs, Kotlin developers can also deploy agents across JS, WasmJS, Android, and iOS targets using Kotlin Multiplatform.""",
-        accent = Color(0xFF7F52FF),
+        accent = Accent.Violet,
         snippet = """// JetBrains/koog
 val agent = AIAgent(
     executor = simpleOpenAIExecutor(apiKey),
@@ -59,13 +59,11 @@ val agent = AIAgent(
 )
 agent.run("Plan a 3-day trip to Lisbon")""",
         tags = listOf("Kotlin", "Multiplatform", "Agents", "LLM"),
-        num = "01",
         diagram = ProjectDiagram.KoogAgentLoop,
     ),
     Project(
         id = "kotlin-sdk",
         repo = "modelcontextprotocol/kotlin-sdk",
-        href = "https://github.com/modelcontextprotocol/kotlin-sdk",
         year = "2024",
         title = "Kotlin SDK for MCP",
         kind = "SDK",
@@ -76,19 +74,17 @@ agent.run("Plan a 3-day trip to Lisbon")""",
         overview = """The official Kotlin SDK for the Model Context Protocol — a standardized way for applications to give LLMs context from external systems. Built on Kotlin Multiplatform, it lets you implement MCP clients and servers from a single codebase that targets JVM, Native, JS, and Wasm, with coroutine-friendly APIs and pluggable transports including stdio, Streamable HTTP, SSE, and WebSocket.
 
 Beyond the wire protocol, the SDK ships first-class building blocks for the MCP primitives: prompts, resources, tools, sampling, completions, logging, and pagination. Server-side helpers integrate with Ktor for hosting, and the same shared APIs work for clients embedded in editors, IDEs, or backend services.""",
-        accent = Color(0xFF7F52FF),
+        accent = Accent.Violet,
         snippet = """// modelcontextprotocol/kotlin-sdk
 val client = Client(Implementation("example", "1.0.0"))
 val transport = StreamableHttpClientTransport(httpClient, url)
 client.connect(transport)
 val tools = client.listTools().tools""",
         tags = listOf("Kotlin", "Multiplatform", "MCP", "SDK"),
-        num = "02",
     ),
     Project(
         id = "multik",
         repo = "Kotlin/multik",
-        href = "https://github.com/Kotlin/multik",
         year = "2023",
         title = "Multik",
         kind = "Library",
@@ -99,18 +95,16 @@ val tools = client.listTools().tools""",
         overview = """Multik brings N-dimensional arrays to Kotlin with type-safe dimensions, math operations, linear algebra, and statistics — a familiar shape for anyone coming from NumPy, but with compile-time guarantees about array rank. It works across JVM, JS, WasmJS, iOS, and desktop native targets through Kotlin Multiplatform.
 
 The library is split into focused modules: a pure-Kotlin implementation that runs everywhere, and an OpenBLAS-backed native engine for the JVM and desktop targets where raw throughput matters. The combined default artifact picks the best engine per platform, so user code stays the same whether you're prototyping in a notebook or running on a server.""",
-        accent = Color(0xFF3D6FB8),
+        accent = Accent.Blue,
         snippet = """// Kotlin/multik
 val a = mk.ndarray(mk[1, 2, 3, 4])
 val b = a.reshape(2, 2)
 val c = mk.linalg.dot(b, b.transpose())""",
         tags = listOf("Kotlin", "Multiplatform", "Data"),
-        num = "03",
     ),
     Project(
         id = "kandy",
         repo = "Kotlin/kandy",
-        href = "https://github.com/Kotlin/kandy",
         year = "2024",
         title = "Kandy",
         kind = "Library",
@@ -121,7 +115,7 @@ val c = mk.linalg.dot(b, b.transpose())""",
         overview = """Kandy is a plotting library for Kotlin built around a layered grammar-of-graphics DSL. The same idiomatic Kotlin code targets multiple engines — Lets-Plot for static and interactive HTML/Swing output, and ECharts for richer browser-based interactivity — so you can pick the rendering that fits the context without rewriting the plot.
 
 It's designed to feel native in both notebooks and ordinary Kotlin projects: charts render inside Kotlin Notebook, Datalore, and Jupyter; export to SVG, PNG, HTML, JPG, and TIFF; and the API integrates cleanly with Kotlin DataFrame so a data-processing pipeline can flow straight into a typed, null-safe visualization.""",
-        accent = Color(0xFF2E8B57),
+        accent = Accent.Green,
         snippet = """// Kotlin/kandy
 plot(data) {
     layout.title = "Mileage"
@@ -129,12 +123,10 @@ plot(data) {
     line   { x(mpg); y(hp) }
 }""",
         tags = listOf("Kotlin", "DataViz", "DSL"),
-        num = "04",
     ),
     Project(
         id = "dataframe",
         repo = "Kotlin/dataframe",
-        href = "https://github.com/Kotlin/dataframe",
         year = "2024",
         title = "DataFrame",
         kind = "Library",
@@ -145,14 +137,13 @@ plot(data) {
         overview = """Kotlin DataFrame is a structured-data library that brings pandas-style ergonomics to the JVM without giving up Kotlin's static types. It models data as a hierarchy of columns — values, groups, and nested frames — and exposes a functional, immutable pipeline of transformations that read like natural language: filter, group, join, pivot, convert.
 
 A compiler plugin generates extension properties on the fly so column access is type-safe and null-aware, and a Kotlin Notebook integration makes it equally comfortable for exploratory work. The library reads and writes JSON, CSV, Apache Arrow, and SQL, and pairs naturally with Kandy when the next step is a chart.""",
-        accent = Color(0xFFE44857),
+        accent = Accent.Red,
         snippet = """// Kotlin/dataframe
 val df = DataFrame.read("trips.csv")
 df.filter { city == "Berlin" }
   .groupBy { route }
   .mean { fare }""",
         tags = listOf("Kotlin", "Data", "Typed"),
-        num = "05",
     ),
 )
 
@@ -160,7 +151,6 @@ val OREMIF: List<Project> = listOf(
     Project(
         id = "kstats",
         repo = "Oremif/kstats",
-        href = "https://github.com/Oremif/kstats",
         year = "2025",
         title = "kstats",
         kind = "Library",
@@ -170,19 +160,17 @@ val OREMIF: List<Project> = listOf(
         overview = """kstats is a Kotlin Multiplatform statistics toolkit organized as focused, opt-in modules: descriptive stats and online aggregators in `kstats-core`, 28 probability distributions (18 continuous + 10 discrete), parametric and non-parametric hypothesis tests, correlation with simple linear regression, and sampling utilities like ranking, normalization, bootstrap, and weighted dice.
 
 Pure Kotlin, no JVM-only dependencies — the same `data.describe()`, `tTest(...)`, or `NormalDistribution(...).pdf(x)` runs on JVM, Android, Apple, Linux, Windows, watchOS, tvOS, JS, and Wasm. Modules are versioned through a BOM so a project depends only on what it uses, and interactive Kotlin Notebooks plus JMH benchmarks against Apache Commons Math live alongside the source.""",
-        accent = Color(0xFFFFC66D),
+        accent = Accent.Amber,
         snippet = """// Oremif/kstats
 val data = doubleArrayOf(2.0, 4.0, 4.0, 5.0, 7.0, 9.0)
 val s = data.describe()
 s.mean              // 5.17
 Normal(0.0, 1.0).pdf(0.5)""",
         tags = listOf("Kotlin", "Multiplatform", "Statistics"),
-        num = "06",
     ),
     Project(
         id = "deepseek-kotlin",
         repo = "Oremif/deepseek-kotlin",
-        href = "https://github.com/Oremif/deepseek-kotlin",
         year = "2025",
         title = "deepseek-kotlin",
         kind = "SDK",
@@ -192,13 +180,12 @@ Normal(0.0, 1.0).pdf(0.5)""",
         overview = """A Kotlin Multiplatform SDK for the DeepSeek REST API — idiomatic, coroutine-first, built on Ktor. Every endpoint is `suspend`, streaming endpoints return `Flow<ChatCompletionChunk>`, and non-2xx responses are mapped to typed `DeepSeekException` subclasses you can catch by status code. The full API surface is covered: chat completions, the reasoning model with its separate `reasoningContent` field, Fill-In-the-Middle, JSON output mode, tool/function calling, model listing, and account balance.
 
 A message-builder DSL keeps multi-turn conversations readable, and a layered configuration block lets you tune JSON, per-endpoint timeouts, logging predicates, or install additional Ktor plugins on top of the defaults (bearer auth, content negotiation, retries with exponential backoff that honor `Retry-After`). One SDK for JVM, Android, Apple, Linux, Windows, and Wasm.""",
-        accent = Color(0xFF69C9FF),
+        accent = Accent.Cyan,
         snippet = """// Oremif/deepseek-kotlin
 val client = DeepSeekClient(apiKey)
 val reply = client.chat("Explain coroutines briefly.")
 println(reply.choices.first().message.content)""",
         tags = listOf("Kotlin", "Multiplatform", "LLM", "SDK"),
-        num = "07",
     ),
 )
 
@@ -206,7 +193,6 @@ val PETS: List<Project> = listOf(
     Project(
         id = "korro",
         repo = "devcrocod/korro",
-        href = "https://github.com/devcrocod/korro",
         year = "2024",
         title = "korro",
         kind = "Gradle plugin",
@@ -216,7 +202,7 @@ val PETS: List<Project> = listOf(
         overview = """korro is a Gradle plugin that embeds Kotlin sample snippets into Markdown and MDX documentation. The snippets are ordinary functions in your Kotlin source tree, so they get compiled, type-checked, and tested like any other code — meanwhile `korro` rewrites the rendered docs and `korroCheck` fails CI the moment a sample drifts from what the docs claim it does.
 
 Built on the Kotlin Analysis API (K2 standalone), the plugin runs in an isolated worker so it never collides with your project's own Kotlin version. Directives are HTML comments (`<!---FUN ...-->`) in `.md` files and JSX-expression comments (`{/*---FUN ...--*/}`) in `.mdx`, with `IMPORT`, `FUN`, `FUNS`, and `END` covering function bodies, `//SampleStart`/`//SampleEnd` regions, and glob-matched groups. Strict by default, cacheable, CI-safe.""",
-        accent = Color(0xFFC711E1),
+        accent = Accent.Magenta,
         snippet = """// devcrocod/korro
 fun example() {
     //SampleStart
@@ -225,12 +211,10 @@ fun example() {
 }
 // gradle korroCheck → CI-safe docs""",
         tags = listOf("Kotlin", "Docs", "Gradle"),
-        num = "08",
     ),
     Project(
         id = "octokod",
         repo = "devcrocod/octokod",
-        href = "https://github.com/devcrocod/octokod",
         year = "2024",
         title = "octokod",
         kind = "Library",
@@ -240,18 +224,16 @@ fun example() {
         overview = """A Kotlin Multiplatform client for the GitHub REST API — small, typed, and shaped around the endpoints I reach for in practice instead of auto-generated from the full OpenAPI surface. The same `Octokod(token)` client targets JVM, Android, Apple, Linux, Windows, JS, and Wasm.
 
 Still in active development — the API and scope will change as more endpoints get wrapped.""",
-        accent = Color(0xFF7F52FF),
+        accent = Accent.Violet,
         snippet = """// devcrocod/octokod
 val gh = Octokod(token)
 val prs = gh.pulls("JetBrains", "koog")
     .list(state = OPEN)""",
         tags = listOf("Kotlin", "Multiplatform", "GitHub"),
-        num = "09",
     ),
     Project(
         id = "simdjson-kotlin",
         repo = "devcrocod/simdjson-kotlin",
-        href = "https://github.com/devcrocod/simdjson-kotlin",
         year = "2026",
         title = "simdjson-kotlin",
         kind = "Library",
@@ -261,18 +243,16 @@ val prs = gh.pulls("JetBrains", "koog")
         overview = """simdjson-kotlin brings simdjson — the SIMD-accelerated JSON parser — to Kotlin Multiplatform. The goal is a thin, idiomatic wrapper for native targets plus a kotlinx.serialization adapter, so it can be dropped into the spots where the default Kotlin JSON parser is the bottleneck without rewriting surrounding code.
 
 Still in active development — currently focused on the native binding layer and the parse-then-deserialize path.""",
-        accent = Color(0xFFE44857),
+        accent = Accent.Red,
         snippet = """// devcrocod/simdjson-kotlin
 val parser = SimdJson()
 val doc = parser.parse(bytes)
 val name = doc["user"]["name"].asString()""",
         tags = listOf("Kotlin", "JSON", "Native"),
-        num = "10",
     ),
     Project(
         id = "kotlin-docs-kit",
         repo = "devcrocod/kotlin-docs-kit",
-        href = "https://github.com/devcrocod/kotlin-docs-kit",
         year = "2026",
         title = "kotlin-docs-kit",
         kind = "Docs theme",
@@ -282,7 +262,7 @@ val name = doc["user"]["name"].asString()""",
         overview = """kotlin-docs-kit packages a Kotlin-styled design system — design tokens plus content components like callouts, code tabs, cards, hero sections, and badges — into ready-to-use themes for two documentation engines. The same look and feel is available whether you author in Docusaurus (MDX/React) through the `@ktdocs/docusaurus-preset` package or in Hugo (shortcodes) through a Hugo module, with a single CSS-variable contract underneath.
 
 Design tokens — colors, spacing, typography — are defined once and compiled into plain CSS variables, so both engines stay visually in sync from a single source. The repo also ships starter templates for each engine and a documentation site built with the kit itself. Pre-alpha — APIs and package names will change before the first stable release.""",
-        accent = KotlinOrange,
+        accent = Accent.Orange,
         snippet = """// devcrocod/kotlin-docs-kit
 // docusaurus.config.js
 presets: [
@@ -291,13 +271,13 @@ presets: [
   }],
 ]""",
         tags = listOf("Kotlin", "Docs", "Docusaurus", "Hugo"),
-        num = "11",
     ),
 )
 
 val PROJECTS: List<Project> = FEATURED + OREMIF + PETS
 
-val HIGHLIGHTS: List<Project> = listOf("multik", "kotlin-sdk", "koog", "kstats")
-    .mapNotNull(::findProject)
+val HIGHLIGHTS: List<Project> = listOf("multik", "kotlin-sdk", "koog", "kstats").map { id ->
+    requireNotNull(findProject(id)) { "HIGHLIGHTS names a project that does not exist: $id" }
+}
 
 fun findProject(id: String): Project? = PROJECTS.firstOrNull { it.id == id }

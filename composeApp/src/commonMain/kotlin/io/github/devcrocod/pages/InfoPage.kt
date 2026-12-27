@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.devcrocod.components.*
 import io.github.devcrocod.icons.PortfolioIcons
@@ -67,10 +68,7 @@ fun InfoPage(modifier: Modifier = Modifier) {
             color = tokens.fg1,
         )
         Spacer(Modifier.height(blockGap()))
-        Grid(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Top,
-        ) {
+        Grid(modifier = Modifier.fillMaxWidth()) {
             SKILLS.forEach { group ->
                 Column(
                     modifier = Modifier.span(compact = 4, medium = 4, expanded = 2),
@@ -100,7 +98,7 @@ fun InfoPage(modifier: Modifier = Modifier) {
                         }
                     }
                 }
-                Box(modifier = Modifier.span(0, 0, 1))
+                GridOffset(expanded = 1)
             }
         }
     }
@@ -124,17 +122,14 @@ private fun InfoHeroCompact() {
 
 @Composable
 private fun InfoHeroRegular() {
-    Grid(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
-    ) {
+    Grid(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.span(compact = 4, medium = 8, expanded = 7)) {
             InfoBodyText()
             Spacer(Modifier.height(blockGap()))
             DownloadResumePill()
         }
 
-        Box(modifier = Modifier.span(0, 0, 2))
+        GridOffset(expanded = 2)
 
         Box(
             modifier = Modifier.span(compact = 4, medium = 3, expanded = 3),
@@ -173,7 +168,7 @@ private fun DownloadResumePill() {
 }
 
 @Composable
-private fun Portrait(maxWidthDp: androidx.compose.ui.unit.Dp? = null) {
+private fun Portrait(maxWidthDp: Dp? = null) {
     Image(
         painter = painterResource(Res.drawable.portrait),
         contentDescription = "Portrait of Pavel Gorgulov",

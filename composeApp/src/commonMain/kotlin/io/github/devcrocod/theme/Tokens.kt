@@ -4,6 +4,56 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
+/** The colours of a code sample: its surface and the syntax highlighting. */
+@Immutable
+data class CodePalette(
+    val bg: Color,
+    val fg: Color,
+    val comment: Color,
+    val string: Color,
+    val number: Color,
+    val keyword: Color,
+    val type: Color,
+    val fn: Color,
+    val punct: Color,
+    /** The ruled lines behind a code sample on a card. */
+    val grid: Color,
+    /** The outline of a code sample on a card, where the surface does not stand out on its own. */
+    val outline: Color?,
+    /** How strong the accent glow in the corner of a code sample is. */
+    val glowAlpha: Float,
+)
+
+private val CodeDarkPalette = CodePalette(
+    bg = Color(0xFF0E0E12),
+    fg = Color(0xFFE4E4E0),
+    comment = Color(0xFF6B6B70),
+    string = Color(0xFFA8E0A0),
+    number = Color(0xFFFFC66D),
+    keyword = Color(0xFFC77DFF),
+    type = Color(0xFF69C9FF),
+    fn = Color(0xFF82AAFF),
+    punct = Color(0xFF9A9AA0),
+    grid = Color(0x0AFFFFFF),
+    outline = null,
+    glowAlpha = 0.25f,
+)
+
+private val CodeLightPalette = CodePalette(
+    bg = Color(0xFFF4F2EE),
+    fg = Color(0xFF2A2A2E),
+    comment = Color(0xFF9A9A92),
+    string = Color(0xFF3A8A3A),
+    number = Color(0xFFB5651D),
+    keyword = Color(0xFF7F52FF),
+    type = Color(0xFF0E62B5),
+    fn = Color(0xFF3D6FB8),
+    punct = Color(0xFF6E6E68),
+    grid = Color(0x0B000000),
+    outline = Color(0x0F000000),
+    glowAlpha = 0.20f,
+)
+
 @Immutable
 data class PortfolioColors(
     val paper: Color,
@@ -27,10 +77,11 @@ data class PortfolioColors(
     val warning: Color,
     val danger: Color,
     val info: Color,
+    val code: CodePalette,
     val isDark: Boolean,
 )
 
-fun lightTokens() = PortfolioColors(
+val LightColors = PortfolioColors(
     paper = Color(0xFFFDFDFC),
     ink = Color(0xFF19191C),
     n50 = Color(0xFFF6F6F4),
@@ -52,10 +103,11 @@ fun lightTokens() = PortfolioColors(
     warning = Color(0xFFC28A1F),
     danger = Color(0xFFC0463A),
     info = Color(0xFF3D6FB8),
+    code = CodeLightPalette,
     isDark = false,
 )
 
-fun darkTokens() = PortfolioColors(
+val DarkColors = PortfolioColors(
     paper = Color(0xFF0E0E10),
     ink = Color(0xFFF4F4F2),
     n50 = Color(0xFF16161A),
@@ -77,47 +129,10 @@ fun darkTokens() = PortfolioColors(
     warning = Color(0xFFC28A1F),
     danger = Color(0xFFC0463A),
     info = Color(0xFF3D6FB8),
+    code = CodeDarkPalette,
     isDark = true,
 )
 
 val LocalPortfolioTokens = staticCompositionLocalOf<PortfolioColors> {
     error("PortfolioTheme not provided")
-}
-
-interface CodePalette {
-    val fg: Color
-    val comment: Color
-    val string: Color
-    val number: Color
-    val keyword: Color
-    val type: Color
-    val fn: Color
-    val punct: Color
-}
-
-object CodeDarkPalette : CodePalette {
-    val bg = Color(0xFF0E0E12)
-    override val fg = Color(0xFFE4E4E0)
-    override val comment = Color(0xFF6B6B70)
-    override val string = Color(0xFFA8E0A0)
-    override val number = Color(0xFFFFC66D)
-    override val keyword = Color(0xFFC77DFF)
-    override val type = Color(0xFF69C9FF)
-    override val fn = Color(0xFF82AAFF)
-    override val punct = Color(0xFF9A9AA0)
-    val grid = Color(0x0AFFFFFF)
-}
-
-object CodeLightPalette : CodePalette {
-    val bg = Color(0xFFF4F2EE)
-    override val fg = Color(0xFF2A2A2E)
-    override val comment = Color(0xFF9A9A92)
-    override val string = Color(0xFF3A8A3A)
-    override val number = Color(0xFFB5651D)
-    override val keyword = Color(0xFF7F52FF)
-    override val type = Color(0xFF0E62B5)
-    override val fn = Color(0xFF3D6FB8)
-    override val punct = Color(0xFF6E6E68)
-    val grid = Color(0x0B000000)
-    val accentBorder = Color(0x0F000000)
 }

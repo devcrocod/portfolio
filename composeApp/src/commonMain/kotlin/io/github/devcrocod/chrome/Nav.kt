@@ -23,6 +23,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
@@ -208,7 +209,7 @@ private fun NavItem(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ThemeToggle(isDark: Boolean, onClick: () -> Unit, sizeDp: androidx.compose.ui.unit.Dp = 36.dp) {
+private fun ThemeToggle(isDark: Boolean, onClick: () -> Unit, sizeDp: Dp = 36.dp) {
     val interactionSource = rememberInteractiveSource()
     val active by interactionSource.collectIsActiveAsState()
     val tint by animateColorAsState(

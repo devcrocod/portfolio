@@ -54,7 +54,7 @@ fun ProjectHero(
                 .matchParentSize()
                 .accentGlow(
                     active = true,
-                    color = project.accent,
+                    color = project.accent.color,
                     innerAlpha = 0.22f,
                     midAlpha = 0.06f,
                     radius = { it.minDimension * 0.55f },
@@ -63,7 +63,7 @@ fun ProjectHero(
         )
         when (diagram) {
             ProjectDiagram.KoogAgentLoop -> KoogAgentDiagram(
-                accent = project.accent,
+                accent = project.accent.color,
                 modifier = Modifier.matchParentSize(),
             )
 

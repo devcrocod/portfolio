@@ -8,7 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -53,29 +53,31 @@ fun GradientUnderlineLink(
             modifier = modifier
                 .focusRing(interactionSource)
                 .interactive(interactionSource, onClick = onClick)
-                .drawBehind {
+                .drawWithCache {
                     val y = size.height - 2.dp.toPx()
                     val stroke = 1.5.dp.toPx()
-                    if (baseUnderlineColor != null) {
-                        drawLine(
-                            color = baseUnderlineColor,
-                            start = Offset(0f, y),
-                            end = Offset(size.width, y),
-                            strokeWidth = stroke,
-                        )
-                    }
-                    if (progress > 0f) {
-                        val w = size.width * progress
-                        drawLine(
-                            brush = Brush.linearGradient(
-                                colors = KotlinGradientColors,
-                                start = Offset(0f, 0f),
-                                end = Offset(size.width, size.height),
-                            ),
-                            start = Offset(0f, y),
-                            end = Offset(w, y),
-                            strokeWidth = stroke,
-                        )
+                    val gradient = Brush.linearGradient(
+                        colors = KotlinGradientColors,
+                        start = Offset.Zero,
+                        end = Offset(size.width, size.height),
+                    )
+                    onDrawBehind {
+                        if (baseUnderlineColor != null) {
+                            drawLine(
+                                color = baseUnderlineColor,
+                                start = Offset(0f, y),
+                                end = Offset(size.width, y),
+                                strokeWidth = stroke,
+                            )
+                        }
+                        if (progress > 0f) {
+                            drawLine(
+                                brush = gradient,
+                                start = Offset(0f, y),
+                                end = Offset(size.width * progress, y),
+                                strokeWidth = stroke,
+                            )
+                        }
                     }
                 },
         )

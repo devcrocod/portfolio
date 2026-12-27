@@ -13,7 +13,7 @@ fun PortfolioTheme(
     darkTheme: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val tokens = remember(darkTheme) { if (darkTheme) darkTokens() else lightTokens() }
+    val tokens = if (darkTheme) DarkColors else LightColors
     val plexSans = plexSansFamily()
     val plexMono = plexMonoFamily()
     val jbMono = monoFamily()

@@ -48,10 +48,7 @@ fun Footer(onNavigate: (Route) -> Unit, modifier: Modifier = Modifier) {
 
 @Composable
 private fun FooterCompact(onNavigate: (Route) -> Unit) {
-    Grid(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
-    ) {
+    Grid(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.span(compact = 2, medium = 2, expanded = 2),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -82,10 +79,7 @@ private fun FooterCompact(onNavigate: (Route) -> Unit) {
 
 @Composable
 private fun FooterRegular(onNavigate: (Route) -> Unit) {
-    Grid(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
-    ) {
+    Grid(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.span(compact = 4, medium = 8, expanded = 6),
             verticalArrangement = Arrangement.spacedBy(8.dp),

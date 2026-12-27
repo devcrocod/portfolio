@@ -94,6 +94,9 @@ fun App() {
                                 .align(Alignment.TopCenter),
                             hazeState = hazeState,
                         )
+                        // SelectionContainer is a focus target itself, so Tab stops on it once with nothing
+                        // to show for it. Do not take it out of the focus order with focusProperties:
+                        // that was tried, and Cmd/Ctrl+C stopped copying the selection.
                         SelectionContainer {
                             PageHost(
                                 router = router,

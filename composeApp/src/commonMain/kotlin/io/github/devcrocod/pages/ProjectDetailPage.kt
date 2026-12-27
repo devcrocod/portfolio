@@ -7,11 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import io.github.devcrocod.components.*
 import io.github.devcrocod.data.Project
 import io.github.devcrocod.icons.PortfolioIcons
@@ -31,21 +27,6 @@ fun ProjectDetailPage(
     }
 
     val uriHandler = LocalUriHandler.current
-    val plexMono = plexMonoFamily()
-    val metaLabelStyle = TextStyle(
-        fontFamily = plexMono,
-        fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 12.sp,
-        letterSpacing = 0.05.em,
-    )
-    val metaValueStyle = TextStyle(
-        fontFamily = plexMono,
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = (14 * 1.4f).sp,
-        letterSpacing = 0.05.em,
-    )
     val titleGap = ws.pick(40.dp, 48.dp, 56.dp)
     val eyebrowGap = ws.pick(12.dp, 14.dp, 16.dp)
     val metaGap = ws.pick(32.dp, 40.dp, 48.dp)
@@ -102,12 +83,11 @@ fun ProjectDetailPage(
         Grid(modifier = Modifier.fillMaxWidth()) {
             MetaItem(
                 label = "Project",
-                labelStyle = metaLabelStyle,
                 modifier = Modifier.span(compact = 4, medium = 4, expanded = 2),
             ) {
                 Text(
                     text = project.kind.uppercase(),
-                    style = metaValueStyle,
+                    style = type.metaValue,
                     color = tokens.fg1,
                 )
             }
@@ -115,34 +95,32 @@ fun ProjectDetailPage(
             if (role != null) {
                 MetaItem(
                     label = "Role",
-                    labelStyle = metaLabelStyle,
                     modifier = Modifier.span(compact = 4, medium = 4, expanded = 2),
                 ) {
                     Text(
                         text = role.display.uppercase(),
-                        style = metaValueStyle,
+                        style = type.metaValue,
                         color = tokens.fg1,
                     )
                 }
             } else {
-                Box(modifier = Modifier.span(0, 0, 2))
+                GridOffset(expanded = 2)
             }
             MetaItem(
                 label = "Link",
-                labelStyle = metaLabelStyle,
                 modifier = Modifier.span(compact = 4, medium = 4, expanded = 4),
             ) {
                 GradientUnderlineLink(
                     text = "${project.repo} ↗".uppercase(),
                     onClick = { uriHandler.openUri(project.href) },
-                    style = metaValueStyle,
+                    style = type.metaValue,
                     color = tokens.fg1,
                     baseUnderlineColor = tokens.fg1,
                     maxLines = 1,
                     softWrap = false,
                 )
             }
-            Box(modifier = Modifier.span(0, 0, 4))
+            GridOffset(expanded = 4)
         }
 
         Spacer(Modifier.height(tagsGap))
@@ -161,7 +139,7 @@ fun ProjectDetailPage(
         Spacer(Modifier.height(overviewTopGap))
 
         Grid(modifier = Modifier.fillMaxWidth()) {
-            Box(modifier = Modifier.span(0, 0, 2))
+            GridOffset(expanded = 2)
             Column(modifier = Modifier.span(compact = 4, medium = 8, expanded = 8)) {
                 Text(text = "Overview", style = type.sectionH3, color = tokens.fg1)
                 Spacer(Modifier.height(if (ws.isCompact) 16.dp else 24.dp))
@@ -182,7 +160,7 @@ fun ProjectDetailPage(
                     },
                 )
             }
-            Box(modifier = Modifier.span(0, 0, 2))
+            GridOffset(expanded = 2)
         }
     }
 }

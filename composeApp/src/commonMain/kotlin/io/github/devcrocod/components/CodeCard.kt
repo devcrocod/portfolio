@@ -141,9 +141,9 @@ fun CodeCard(
             ) {
                 CodeSurface(
                     snippet = project.snippet,
-                    accent = project.accent,
+                    accent = project.accent.color,
                     modifier = Modifier.fillMaxWidth(),
-                    big = big,
+                    size = size,
                 )
             }
             // 3) Description

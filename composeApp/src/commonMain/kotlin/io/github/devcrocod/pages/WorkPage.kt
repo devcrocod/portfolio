@@ -12,6 +12,7 @@ import io.github.devcrocod.data.FEATURED
 import io.github.devcrocod.data.OREMIF
 import io.github.devcrocod.data.PETS
 import io.github.devcrocod.data.PROJECTS
+import io.github.devcrocod.data.Project
 import io.github.devcrocod.nav.Route
 import io.github.devcrocod.theme.blockGap
 import io.github.devcrocod.theme.pageVerticalPadding
@@ -26,55 +27,38 @@ fun WorkPage(
     PageContainer(modifier = modifier.padding(pageVerticalPadding())) {
         PageTitle(text = "Work", count = PROJECTS.size)
 
-        Spacer(Modifier.height(sectionGap()))
-        HorizontalDivider(color = tokens.fg1)
-        Spacer(Modifier.height(blockGap()))
+        ProjectSection("featured", FEATURED, CardSize.Lg, expandedSpan = 6, onNavigate)
+        ProjectSection("pets · oremif", OREMIF, CardSize.Lg, expandedSpan = 6, onNavigate)
+        ProjectSection("pets · personal", PETS, CardSize.Md, expandedSpan = 4, onNavigate)
+    }
+}
 
-        Eyebrow("featured")
-        Spacer(Modifier.height(blockGap()))
-        Grid(modifier = Modifier.fillMaxWidth()) {
-            for (p in FEATURED) {
-                CodeCard(
-                    project = p,
-                    modifier = Modifier.span(compact = 4, medium = 4, expanded = 6),
-                    size = CardSize.Lg,
-                    onClick = { onNavigate(Route.ProjectDetail(p.id)) },
-                )
-            }
-        }
+/**
+ * A titled group of project cards under a rule.
+ * [expandedSpan] is how many grid columns a card takes in a wide window.
+ */
+@Composable
+private fun ProjectSection(
+    title: String,
+    projects: List<Project>,
+    cardSize: CardSize,
+    expandedSpan: Int,
+    onNavigate: (Route) -> Unit,
+) {
+    Spacer(Modifier.height(sectionGap()))
+    HorizontalDivider(color = tokens.fg1)
+    Spacer(Modifier.height(blockGap()))
 
-        Spacer(Modifier.height(sectionGap()))
-        HorizontalDivider(color = tokens.fg1)
-        Spacer(Modifier.height(blockGap()))
-
-        Eyebrow("pets · oremif")
-        Spacer(Modifier.height(blockGap()))
-        Grid(modifier = Modifier.fillMaxWidth()) {
-            for (p in OREMIF) {
-                CodeCard(
-                    project = p,
-                    modifier = Modifier.span(compact = 4, medium = 4, expanded = 6),
-                    size = CardSize.Lg,
-                    onClick = { onNavigate(Route.ProjectDetail(p.id)) },
-                )
-            }
-        }
-
-        Spacer(Modifier.height(sectionGap()))
-        HorizontalDivider(color = tokens.fg1)
-        Spacer(Modifier.height(blockGap()))
-
-        Eyebrow("pets · personal")
-        Spacer(Modifier.height(blockGap()))
-        Grid(modifier = Modifier.fillMaxWidth()) {
-            for (p in PETS) {
-                CodeCard(
-                    project = p,
-                    modifier = Modifier.span(compact = 4, medium = 4, expanded = 4),
-                    size = CardSize.Md,
-                    onClick = { onNavigate(Route.ProjectDetail(p.id)) },
-                )
-            }
+    Eyebrow(title)
+    Spacer(Modifier.height(blockGap()))
+    Grid(modifier = Modifier.fillMaxWidth()) {
+        for (project in projects) {
+            CodeCard(
+                project = project,
+                modifier = Modifier.span(compact = 4, medium = 4, expanded = expandedSpan),
+                size = cardSize,
+                onClick = { onNavigate(Route.ProjectDetail(project.id)) },
+            )
         }
     }
 }

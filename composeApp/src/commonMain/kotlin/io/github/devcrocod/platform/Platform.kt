@@ -9,7 +9,7 @@ expect fun currentYear(): Int
 /** Sets the title of the browser tab. */
 expect fun setDocumentTitle(title: String)
 
-/** The theme the visitor picked on an earlier visit: `true` for dark, `false` for light, `null` if they never picked. */
+/** The theme picked on an earlier visit: `true` for dark, `false` for light, `null` if none was picked. */
 expect fun savedDarkTheme(): Boolean?
 
 /** Keeps the visitor's pick for later visits and recolours the page around the app to match. */

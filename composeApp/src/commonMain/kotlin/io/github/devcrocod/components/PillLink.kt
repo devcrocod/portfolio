@@ -15,10 +15,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.devcrocod.components.interaction.collectIsActiveAsState
 import io.github.devcrocod.components.interaction.focusRing
@@ -28,18 +27,11 @@ import io.github.devcrocod.theme.*
 
 enum class PillSize { Md, Lg }
 
-enum class PillAccent { Magenta, Violet }
-
-private fun PillAccent.color(): Color = when (this) {
-    PillAccent.Magenta -> KotlinMagenta
-    PillAccent.Violet -> KotlinViolet
-}
-
-private data class PillSpec(val font: Int, val px: Int, val py: Int)
+private data class PillSpec(val fontSize: TextUnit, val paddingX: Dp, val paddingY: Dp)
 
 private fun PillSize.spec(compact: Boolean): PillSpec = when (this) {
-    PillSize.Md -> if (compact) PillSpec(font = 12, px = 14, py = 8) else PillSpec(font = 15, px = 22, py = 14)
-    PillSize.Lg -> if (compact) PillSpec(font = 14, px = 20, py = 12) else PillSpec(font = 17, px = 28, py = 18)
+    PillSize.Md -> if (compact) PillSpec(12.sp, 14.dp, 8.dp) else PillSpec(15.sp, 22.dp, 14.dp)
+    PillSize.Lg -> if (compact) PillSpec(14.sp, 20.dp, 12.dp) else PillSpec(17.sp, 28.dp, 18.dp)
 }
 
 @Composable
@@ -48,13 +40,12 @@ fun PillLink(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: PillSize = PillSize.Md,
-    accent: PillAccent = PillAccent.Magenta,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val interactionSource = rememberInteractiveSource()
     val active by interactionSource.collectIsActiveAsState()
     val s = size.spec(windowSize.isCompact)
-    val accentColor = accent.color()
+    val accentColor = KotlinMagenta
 
     val borderColor by animateColorAsState(
         targetValue = if (active) accentColor else tokens.border,
@@ -67,14 +58,7 @@ fun PillLink(
         label = "pill-bg",
     )
 
-    val plexMono = plexMonoFamily()
-    val labelStyle = TextStyle(
-        fontFamily = plexMono,
-        fontWeight = FontWeight.Normal,
-        fontSize = s.font.sp,
-        lineHeight = s.font.sp,
-        letterSpacing = 0.05.em,
-    )
+    val labelStyle = type.pillLabel.copy(fontSize = s.fontSize, lineHeight = s.fontSize)
 
     DisableSelection {
         Row(
@@ -87,7 +71,7 @@ fun PillLink(
                 .background(color = bgColor, shape = ShapePill)
                 .border(width = 1.dp, color = borderColor, shape = ShapePill)
                 .interactive(interactionSource, onClick = onClick)
-                .padding(horizontal = s.px.dp, vertical = s.py.dp),
+                .padding(horizontal = s.paddingX, vertical = s.paddingY),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {

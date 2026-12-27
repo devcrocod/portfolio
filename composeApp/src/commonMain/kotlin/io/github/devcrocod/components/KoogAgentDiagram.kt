@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -140,7 +139,9 @@ fun KoogAgentDiagram(
         fun rectOf(node: Node): Rect {
             val cx = node.x * size.width
             val cy = node.y * size.height
-            return Rect(cx - nodeSize.width / 2f, cy - nodeSize.height / 2f, cx + nodeSize.width / 2f, cy + nodeSize.height / 2f)
+            val halfWidth = nodeSize.width / 2f
+            val halfHeight = nodeSize.height / 2f
+            return Rect(cx - halfWidth, cy - halfHeight, cx + halfWidth, cy + halfHeight)
         }
 
         val strokeWidth = 1.2.dp.toPx()
