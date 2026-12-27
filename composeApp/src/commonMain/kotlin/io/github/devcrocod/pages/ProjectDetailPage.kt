@@ -164,7 +164,7 @@ fun ProjectDetailPage(
             Column(modifier = Modifier.span(compact = 4, medium = 8, expanded = 8)) {
                 Text(text = "Overview", style = type.sectionH3, color = tokens.fg1)
                 Spacer(Modifier.height(if (ws.isCompact) 16.dp else 24.dp))
-                Text(text = project.overview ?: project.desc, style = type.proseBodyLg, color = tokens.fg1)
+                Prose(text = project.overview ?: project.desc, style = type.proseBodyLg, color = tokens.fg1)
                 Spacer(Modifier.height(codeGap))
                 CodeBlock(filename = "${project.id}.kt", code = project.snippet)
                 Spacer(Modifier.height(ctaGap))

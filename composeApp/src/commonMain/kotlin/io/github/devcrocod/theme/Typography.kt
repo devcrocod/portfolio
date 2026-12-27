@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -81,6 +82,8 @@ data class PortfolioType(
     val codeSm: TextStyle,
     val codeBlock: TextStyle,
     val codeFilename: TextStyle,
+    /** Code inside running text; sized against the text around it. */
+    val inlineCode: SpanStyle,
     val footerMeta: TextStyle,
     val heroH1: TextStyle,
     val pageH1: TextStyle,
@@ -149,6 +152,7 @@ fun portfolioType(
             lineHeight = (codeBlockSize * 1.6f).sp,
         ),
         codeFilename = monoLabel.copy(fontSize = 12.sp, lineHeight = 12.sp),
+        inlineCode = SpanStyle(fontFamily = jbMono, fontSize = 0.92.em),
         footerMeta = monoLabel.copy(fontSize = 12.sp, lineHeight = (12 * 1.4f).sp),
         heroH1 = TextStyle(
             fontFamily = sans,
