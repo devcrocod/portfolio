@@ -5,18 +5,24 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.devcrocod.theme.DurPage
@@ -94,6 +100,7 @@ expect fun rememberRouter(): Router
  * Shows the page of the router's current entry and cross-fades to the next one.
  * Each entry scrolls on its own, so going back lands where the reader left off.
  */
+@OptIn(ExperimentalFoundationApi::class) // LocalBringIntoViewSpec
 @Composable
 fun PageHost(
     router: Router,
@@ -111,10 +118,36 @@ fun PageHost(
         },
         label = "page",
     ) { entry ->
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(entry.scrollState)) {
-            Spacer(Modifier.height(contentTopPadding))
-            page(entry.route)
-            footer()
+        val defaultBringIntoView = LocalBringIntoViewSpec.current
+        val belowTheBar = with(LocalDensity.current) {
+            remember(contentTopPadding, density) {
+                BringIntoViewBelow(inset = contentTopPadding.toPx(), margin = BringIntoViewMargin.toPx())
+            }
+        }
+        CompositionLocalProvider(LocalBringIntoViewSpec provides belowTheBar) {
+            Column(modifier = Modifier.fillMaxSize().verticalScroll(entry.scrollState)) {
+                // The inset is this scroller's alone: what scrolls inside the page has nothing over it.
+                CompositionLocalProvider(LocalBringIntoViewSpec provides defaultBringIntoView) {
+                    Spacer(Modifier.height(contentTopPadding))
+                    page(entry.route)
+                    footer()
+                }
+            }
         }
     }
+}
+
+private val BringIntoViewMargin = 12.dp
+
+/**
+ * Scrolls a focused element to where it can be seen: clear of the [inset] at the top of the viewport,
+ * which the navigation bar covers, and with a [margin] around it for the focus ring.
+ */
+private class BringIntoViewBelow(private val inset: Float, private val margin: Float) : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
+        super.calculateScrollDistance(
+            offset = offset - inset - margin,
+            size = size + 2 * margin,
+            containerSize = containerSize - inset,
+        )
 }

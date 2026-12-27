@@ -2,8 +2,6 @@ package io.github.devcrocod.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
@@ -14,11 +12,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import io.github.devcrocod.components.interaction.collectIsActiveAsState
+import io.github.devcrocod.components.interaction.focusRing
+import io.github.devcrocod.components.interaction.interactive
 import io.github.devcrocod.components.interaction.rememberInteractiveSource
 import io.github.devcrocod.theme.DurState
 import io.github.devcrocod.theme.KotlinGradientColors
@@ -53,13 +51,8 @@ fun GradientUnderlineLink(
             maxLines = maxLines,
             softWrap = softWrap,
             modifier = modifier
-                .hoverable(interactionSource)
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    onClick = onClick,
-                )
-                .pointerHoverIcon(PointerIcon.Hand)
+                .focusRing(interactionSource)
+                .interactive(interactionSource, onClick = onClick)
                 .drawBehind {
                     val y = size.height - 2.dp.toPx()
                     val stroke = 1.5.dp.toPx()

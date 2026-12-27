@@ -3,8 +3,6 @@ package io.github.devcrocod.pages
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.Text
@@ -16,14 +14,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import io.github.devcrocod.components.*
 import io.github.devcrocod.components.interaction.collectIsActiveAsState
+import io.github.devcrocod.components.interaction.focusRing
+import io.github.devcrocod.components.interaction.interactive
 import io.github.devcrocod.components.interaction.rememberInteractiveSource
 import io.github.devcrocod.data.HIGHLIGHTS
 import io.github.devcrocod.data.Project
@@ -111,7 +109,11 @@ private fun IntroParagraph() {
             withLink(
                 LinkAnnotation.Clickable(
                     tag = "jetbrains",
-                    styles = TextLinkStyles(style = SpanStyle()),
+                    // The underline is drawn by hand below; keyboard focus gets a tint the drawing cannot show.
+                    styles = TextLinkStyles(
+                        style = SpanStyle(),
+                        focusedStyle = SpanStyle(background = KotlinViolet.copy(alpha = 0.35f)),
+                    ),
                     linkInteractionListener = { openExternalUrl("https://www.jetbrains.com") },
                 ),
             ) {
@@ -236,13 +238,8 @@ private fun WorkLink(onClick: () -> Unit) {
             style = type.eyebrow.copy(textDecoration = TextDecoration.Underline),
             color = color,
             modifier = Modifier
-                .hoverable(interactionSource)
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    onClick = onClick,
-                )
-                .pointerHoverIcon(PointerIcon.Hand),
+                .focusRing(interactionSource)
+                .interactive(interactionSource, onClick = onClick),
         )
     }
 }

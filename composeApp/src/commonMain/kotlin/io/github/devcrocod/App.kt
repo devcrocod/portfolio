@@ -12,8 +12,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import dev.chrisbanes.haze.rememberHazeState
+import androidx.compose.ui.zIndex
 import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import io.github.devcrocod.chrome.*
 import io.github.devcrocod.data.findProject
 import io.github.devcrocod.nav.PageHost
@@ -58,29 +59,17 @@ fun App() {
                             .fillMaxSize()
                             .background(color = tokens.paper),
                     ) {
-                        SelectionContainer {
-                            PageHost(
-                                router = router,
-                                modifier = Modifier.fillMaxSize().hazeSource(hazeState),
-                                contentTopPadding = NavHeight,
-                                footer = { Footer(onNavigate = router::navigate) },
-                            ) { route ->
-                                Page(route = route, router = router)
-                            }
-                        }
-                        NavBackdrop(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .align(Alignment.TopCenter),
-                            hazeState = hazeState,
-                        )
+                        // The bar is composed first, so the Tab key reaches it before the page;
+                        // zIndex keeps it, and the blur under it, drawn above the page.
                         Nav(
                             currentRoute = router.route,
                             onNavigate = router::navigate,
                             isDark = darkTheme,
                             onToggleDark = { darkTheme = !darkTheme },
+                            menuOpen = drawerOpen,
                             onMenuClick = { drawerOpen = true },
                             modifier = Modifier
+                                .zIndex(LayerNav)
                                 .fillMaxWidth()
                                 .align(Alignment.TopCenter)
                                 // The bar lies over the page. Scrolling the page from here keeps the wheel
@@ -91,12 +80,29 @@ fun App() {
                                     reverseDirection = true,
                                 ),
                         )
+                        NavBackdrop(
+                            modifier = Modifier
+                                .zIndex(LayerNavBackdrop)
+                                .fillMaxWidth()
+                                .align(Alignment.TopCenter),
+                            hazeState = hazeState,
+                        )
+                        SelectionContainer {
+                            PageHost(
+                                router = router,
+                                modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+                                contentTopPadding = NavHeight,
+                                footer = { Footer(onNavigate = router::navigate) },
+                            ) { route ->
+                                Page(route = route, router = router)
+                            }
+                        }
                         MobileNavDrawer(
                             open = drawerOpen,
                             currentRoute = router.route,
                             onNavigate = router::navigate,
                             onDismiss = { drawerOpen = false },
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier.zIndex(LayerDrawer).fillMaxSize(),
                         )
                     }
                 }
@@ -123,6 +129,10 @@ private fun Page(route: Route, router: Router) {
         is Route.NotFound -> NotFoundPage(path = route.path, onNavigate = router::navigate)
     }
 }
+
+private const val LayerNavBackdrop = 1f
+private const val LayerNav = 2f
+private const val LayerDrawer = 3f
 
 private const val SITE_NAME = "Pavel Gorgulov"
 

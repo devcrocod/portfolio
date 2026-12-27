@@ -5,26 +5,35 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.hoverable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import io.github.devcrocod.components.PillLink
 import io.github.devcrocod.components.interaction.collectIsActiveAsState
+import io.github.devcrocod.components.interaction.focusRing
+import io.github.devcrocod.components.interaction.interactive
 import io.github.devcrocod.components.interaction.rememberInteractiveSource
 import io.github.devcrocod.data.PrimaryNav
 import io.github.devcrocod.data.SocialLinks
@@ -54,18 +63,29 @@ fun MobileNavDrawer(
 
     if (backdropAlpha <= 0.001f && panelProgress <= 0.001f) return
 
-    Box(modifier = modifier.fillMaxSize()) {
-        // Backdrop — captures taps to dismiss
-        val backdropSource = remember { MutableInteractionSource() }
+    // The menu is modal: the focus moves into it when it opens and cannot leave by Tab while it is open.
+    val closeButtonFocus = remember { FocusRequester() }
+    LaunchedEffect(open) {
+        if (open) closeButtonFocus.requestFocus()
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .focusProperties { onExit = { if (open) cancelFocusChange() } }
+            .focusGroup()
+            .onKeyEvent { event ->
+                val escape = event.key == Key.Escape && event.type == KeyEventType.KeyDown
+                if (escape) onDismiss()
+                escape
+            },
+    ) {
+        // Backdrop: a tap on it dismisses the menu. Not `clickable`, which would make it a stop for the Tab key.
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Black.copy(alpha = backdropAlpha))
-                .clickable(
-                    interactionSource = backdropSource,
-                    indication = null,
-                    onClick = onDismiss,
-                ),
+                .pointerInput(onDismiss) { detectTapGestures { onDismiss() } },
         )
         // Panel — slides in from right
         Box(
@@ -92,7 +112,7 @@ fun MobileNavDrawer(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    CloseButton(onClick = onDismiss)
+                    CloseButton(onClick = onDismiss, modifier = Modifier.focusRequester(closeButtonFocus))
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -145,19 +165,14 @@ private fun DrawerNavItem(label: String, selected: Boolean, onClick: () -> Unit)
         color = color,
         modifier = Modifier
             .fillMaxWidth()
-            .hoverable(interactionSource)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            )
-            .pointerHoverIcon(PointerIcon.Hand)
+            .focusRing(interactionSource)
+            .interactive(interactionSource, onClick = onClick)
             .padding(vertical = 8.dp),
     )
 }
 
 @Composable
-private fun CloseButton(onClick: () -> Unit) {
+private fun CloseButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val interactionSource = rememberInteractiveSource()
     val active by interactionSource.collectIsActiveAsState()
     val tint by animateColorAsState(
@@ -166,15 +181,10 @@ private fun CloseButton(onClick: () -> Unit) {
         label = "close-tint",
     )
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(Spacing.TouchTargetMin)
-            .hoverable(interactionSource)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            )
-            .pointerHoverIcon(PointerIcon.Hand),
+            .focusRing(interactionSource, CircleShape)
+            .interactive(interactionSource, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

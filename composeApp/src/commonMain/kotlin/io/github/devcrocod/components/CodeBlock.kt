@@ -10,11 +10,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.devcrocod.components.interaction.collectIsActiveAsState
+import io.github.devcrocod.components.interaction.focusRing
+import io.github.devcrocod.components.interaction.interactive
+import io.github.devcrocod.components.interaction.rememberInteractiveSource
 import io.github.devcrocod.platform.copyToClipboard
 import io.github.devcrocod.theme.*
 import kotlinx.coroutines.delay
@@ -22,6 +23,8 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 private enum class CopyStatus(val label: String) { Idle("Copy"), Copied("Copied"), Failed("Failed") }
+
+private val CopyButtonShape = RoundedCornerShape(4.dp)
 
 @Composable
 fun CodeBlock(
@@ -31,6 +34,8 @@ fun CodeBlock(
 ) {
     var copyStatus by remember { mutableStateOf(CopyStatus.Idle) }
     val scope = rememberCoroutineScope()
+    val copySource = rememberInteractiveSource()
+    val copyActive by copySource.collectIsActiveAsState()
     val isDark = tokens.isDark
     val annotated = remember(code, isDark) {
         highlightKotlin(code, if (isDark) CodeDarkPalette else CodeLightPalette)
@@ -66,21 +71,25 @@ fun CodeBlock(
                 }
                 Box(
                     modifier = Modifier
-                        .border(width = 1.dp, color = tokens.border, shape = RoundedCornerShape(4.dp))
-                        .background(color = tokens.paper, shape = RoundedCornerShape(4.dp))
-                        .clickable {
+                        .focusRing(copySource, CopyButtonShape)
+                        .border(
+                            width = 1.dp,
+                            color = if (copyActive) tokens.borderStrong else tokens.border,
+                            shape = CopyButtonShape,
+                        )
+                        .background(color = tokens.paper, shape = CopyButtonShape)
+                        .interactive(copySource) {
                             scope.launch {
                                 copyStatus = if (copyToClipboard(code)) CopyStatus.Copied else CopyStatus.Failed
                             }
                         }
-                        .pointerHoverIcon(PointerIcon.Hand)
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                 ) {
                     DisableSelection {
                         Text(
                             text = copyStatus.label,
-                            style = type.codeFilename.copy(fontSize = TextUnit(11f, TextUnitType.Sp)),
-                            color = tokens.fg2,
+                            style = type.codeFilename.copy(fontSize = 11.sp),
+                            color = if (copyActive) tokens.fg1 else tokens.fg2,
                         )
                     }
                 }
