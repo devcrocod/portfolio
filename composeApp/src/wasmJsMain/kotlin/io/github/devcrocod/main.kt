@@ -5,6 +5,7 @@ package io.github.devcrocod
 import androidx.compose.foundation.ComposeFoundationFlags
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,9 +13,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.ComposeViewport
 import io.github.devcrocod.icons.PortfolioIcons
+import kotlinx.browser.window
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.painterResource
@@ -36,7 +40,9 @@ fun main() {
     ComposeViewport(viewportContainerId = "app") {
         // index.html keeps its loading screen up until there is a finished frame to replace it with.
         if (fontsReady()) {
-            App()
+            CompositionLocalProvider(LocalUriHandler provides NewTabUriHandler) {
+                App()
+            }
             LaunchedEffect(Unit) {
                 withFrameNanos { } // the frame after the one that drew the app for the first time
                 removeLoadingScreen()
@@ -75,6 +81,13 @@ private fun fontsReady(): Boolean {
 @Composable
 private fun WarmUpIcons() {
     for (icon in PortfolioIcons.resources) painterResource(icon)
+}
+
+/** Opens a link in a new tab that gets no handle on this page, which `window.open` hands out by default. */
+private object NewTabUriHandler : UriHandler {
+    override fun openUri(uri: String) {
+        window.open(uri, "_blank", "noopener")
+    }
 }
 
 private fun removeLoadingScreen() {

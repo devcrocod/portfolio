@@ -12,11 +12,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import io.github.devcrocod.components.*
-import io.github.devcrocod.data.SocialLinks
 import io.github.devcrocod.icons.PortfolioIcons
-import io.github.devcrocod.platform.openExternalUrl
 import io.github.devcrocod.theme.*
 import org.jetbrains.compose.resources.painterResource
 import portfolio.composeapp.generated.resources.Res
@@ -57,14 +56,7 @@ fun InfoPage(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(blockGap()))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PillLink(
-                text = "github",
-                onClick = { openExternalUrl(SocialLinks.GitHub) },
-            )
-            PillLink(
-                text = "linkedin",
-                onClick = { openExternalUrl(SocialLinks.LinkedIn) },
-            )
+            SocialPills()
         }
 
         Spacer(Modifier.height(sectionGap()))
@@ -164,9 +156,10 @@ private fun InfoBodyText() {
 
 @Composable
 private fun DownloadResumePill() {
+    val uriHandler = LocalUriHandler.current
     PillLink(
         text = "download resume",
-        onClick = { openExternalUrl("PG_resume.pdf") },
+        onClick = { uriHandler.openUri("PG_resume.pdf") },
         size = PillSize.Lg,
         trailing = {
             Icon(

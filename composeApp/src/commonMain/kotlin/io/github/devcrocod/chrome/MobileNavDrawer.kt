@@ -30,16 +30,14 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import io.github.devcrocod.components.PillLink
+import io.github.devcrocod.components.SocialPills
 import io.github.devcrocod.components.interaction.collectIsActiveAsState
 import io.github.devcrocod.components.interaction.focusRing
 import io.github.devcrocod.components.interaction.interactive
 import io.github.devcrocod.components.interaction.rememberInteractiveSource
 import io.github.devcrocod.data.PrimaryNav
-import io.github.devcrocod.data.SocialLinks
 import io.github.devcrocod.icons.PortfolioIcons
 import io.github.devcrocod.nav.Route
-import io.github.devcrocod.platform.openExternalUrl
 import io.github.devcrocod.theme.*
 
 @Composable
@@ -131,14 +129,7 @@ fun MobileNavDrawer(
                 Spacer(Modifier.height(32.dp))
 
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    PillLink(
-                        text = "github",
-                        onClick = { openExternalUrl(SocialLinks.GitHub) },
-                    )
-                    PillLink(
-                        text = "linkedin",
-                        onClick = { openExternalUrl(SocialLinks.LinkedIn) },
-                    )
+                    SocialPills()
                 }
             }
         }

@@ -16,18 +16,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.devcrocod.components.Grid
 import io.github.devcrocod.components.PageContainer
-import io.github.devcrocod.components.PillLink
+import io.github.devcrocod.components.SocialPills
 import io.github.devcrocod.components.interaction.collectIsActiveAsState
 import io.github.devcrocod.components.interaction.focusRing
 import io.github.devcrocod.components.interaction.interactive
 import io.github.devcrocod.components.interaction.rememberInteractiveSource
 import io.github.devcrocod.data.PrimaryNav
 import io.github.devcrocod.data.SITE_NAME
-import io.github.devcrocod.data.SocialLinks
 import io.github.devcrocod.icons.PortfolioIcons
 import io.github.devcrocod.nav.Route
 import io.github.devcrocod.platform.currentYear
-import io.github.devcrocod.platform.openExternalUrl
 import io.github.devcrocod.theme.*
 
 private val Copyright = "© $SITE_NAME · ${currentYear()}"
@@ -66,14 +64,7 @@ private fun FooterCompact(onNavigate: (Route) -> Unit) {
             modifier = Modifier.span(compact = 2, medium = 2, expanded = 2),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            PillLink(
-                text = "github",
-                onClick = { openExternalUrl(SocialLinks.GitHub) },
-            )
-            PillLink(
-                text = "linkedin",
-                onClick = { openExternalUrl(SocialLinks.LinkedIn) },
-            )
+            SocialPills()
         }
     }
 
@@ -118,14 +109,7 @@ private fun FooterRegular(onNavigate: (Route) -> Unit) {
             modifier = Modifier.span(compact = 4, medium = 4, expanded = 3),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            PillLink(
-                text = "github",
-                onClick = { openExternalUrl(SocialLinks.GitHub) },
-            )
-            PillLink(
-                text = "linkedin",
-                onClick = { openExternalUrl(SocialLinks.LinkedIn) },
-            )
+            SocialPills()
         }
     }
 }

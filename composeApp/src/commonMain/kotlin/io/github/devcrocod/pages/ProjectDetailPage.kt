@@ -6,6 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -14,7 +15,6 @@ import androidx.compose.ui.unit.sp
 import io.github.devcrocod.components.*
 import io.github.devcrocod.data.Project
 import io.github.devcrocod.icons.PortfolioIcons
-import io.github.devcrocod.platform.openExternalUrl
 import io.github.devcrocod.theme.*
 
 @Composable
@@ -30,6 +30,7 @@ fun ProjectDetailPage(
         WindowSize.Expanded -> PaddingValues(top = 48.dp, bottom = 128.dp)
     }
 
+    val uriHandler = LocalUriHandler.current
     val plexMono = plexMonoFamily()
     val metaLabelStyle = TextStyle(
         fontFamily = plexMono,
@@ -133,7 +134,7 @@ fun ProjectDetailPage(
             ) {
                 GradientUnderlineLink(
                     text = "${project.repo} ↗".uppercase(),
-                    onClick = { openExternalUrl(project.href) },
+                    onClick = { uriHandler.openUri(project.href) },
                     style = metaValueStyle,
                     color = tokens.fg1,
                     baseUnderlineColor = tokens.fg1,
@@ -170,7 +171,7 @@ fun ProjectDetailPage(
                 Spacer(Modifier.height(ctaGap))
                 PillLink(
                     text = "Check out ${project.title}",
-                    onClick = { openExternalUrl(project.href) },
+                    onClick = { uriHandler.openUri(project.href) },
                     size = PillSize.Lg,
                     trailing = {
                         Text(

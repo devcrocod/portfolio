@@ -25,9 +25,7 @@ import io.github.devcrocod.components.interaction.interactive
 import io.github.devcrocod.components.interaction.rememberInteractiveSource
 import io.github.devcrocod.data.HIGHLIGHTS
 import io.github.devcrocod.data.Project
-import io.github.devcrocod.data.SocialLinks
 import io.github.devcrocod.nav.Route
-import io.github.devcrocod.platform.openExternalUrl
 import io.github.devcrocod.theme.*
 
 @Composable
@@ -53,14 +51,7 @@ fun HomePage(
         Eyebrow("connect")
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PillLink(
-                text = "github",
-                onClick = { openExternalUrl(SocialLinks.GitHub) },
-            )
-            PillLink(
-                text = "linkedin",
-                onClick = { openExternalUrl(SocialLinks.LinkedIn) },
-            )
+            SocialPills()
         }
 
         Spacer(Modifier.height(featuredTopGap))
@@ -96,6 +87,7 @@ fun HomePage(
 
 private const val INTRO_PREFIX = "Senior software engineer at "
 private const val INTRO_LINK = "JetBrains"
+private const val INTRO_LINK_URL = "https://www.jetbrains.com"
 private const val INTRO_SUFFIX = ", on the Kotlin team. I build frameworks and libraries in Kotlin. Multiplatform, open-source."
 
 @Composable
@@ -107,14 +99,13 @@ private fun IntroParagraph() {
         buildAnnotatedString {
             append(INTRO_PREFIX)
             withLink(
-                LinkAnnotation.Clickable(
-                    tag = "jetbrains",
+                LinkAnnotation.Url(
+                    url = INTRO_LINK_URL,
                     // The underline is drawn by hand below; keyboard focus gets a tint the drawing cannot show.
                     styles = TextLinkStyles(
                         style = SpanStyle(),
                         focusedStyle = SpanStyle(background = KotlinViolet.copy(alpha = 0.35f)),
                     ),
-                    linkInteractionListener = { openExternalUrl("https://www.jetbrains.com") },
                 ),
             ) {
                 append(INTRO_LINK)

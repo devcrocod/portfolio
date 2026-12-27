@@ -7,10 +7,6 @@ import kotlinx.browser.window
 import kotlinx.coroutines.await
 import kotlin.coroutines.cancellation.CancellationException
 
-actual fun openExternalUrl(url: String) {
-    window.open(url, "_blank")
-}
-
 actual suspend fun copyToClipboard(text: String): Boolean =
     try {
         // Fails in two ways: there is no `navigator.clipboard` outside a secure context,
