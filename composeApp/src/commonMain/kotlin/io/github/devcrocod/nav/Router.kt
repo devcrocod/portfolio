@@ -9,6 +9,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -125,11 +126,18 @@ fun PageHost(
             }
         }
         CompositionLocalProvider(LocalBringIntoViewSpec provides belowTheBar) {
-            Column(modifier = Modifier.fillMaxSize().verticalScroll(entry.scrollState)) {
+            Column(
+                // Filling the window makes the column at least that tall, and on a page shorter than
+                // the window the arrangement then puts the footer at the bottom.
+                modifier = Modifier.fillMaxSize().verticalScroll(entry.scrollState),
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
                 // The inset is this scroller's alone: what scrolls inside the page has nothing over it.
                 CompositionLocalProvider(LocalBringIntoViewSpec provides defaultBringIntoView) {
-                    Spacer(Modifier.height(contentTopPadding))
-                    page(entry.route)
+                    Column {
+                        Spacer(Modifier.height(contentTopPadding))
+                        page(entry.route)
+                    }
                     footer()
                 }
             }
