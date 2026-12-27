@@ -38,11 +38,26 @@ jobs:
       - name: Build Wasm browser distribution
         run: ./gradlew :composeApp:wasmJsBrowserDistribution --no-daemon --stacktrace
 
-      - name: Add SPA 404 fallback
+      # Pages answers an unknown path with 404.html: the app loads and shows the right page, but the
+      # response still says 404, and link previews and crawlers believe it. A copy of index.html
+      # for every known route makes those paths answer 200; 404.html stays for everything else.
+      - name: Add a page for every route
         run: |
           set -euo pipefail
           DIST_DIR="composeApp/build/dist/wasmJs/productionExecutable"
+          PROJECTS="composeApp/src/commonMain/kotlin/io/github/devcrocod/data/Projects.kt"
           cp "${DIST_DIR}/index.html" "${DIST_DIR}/404.html"
+          cp "${DIST_DIR}/index.html" "${DIST_DIR}/work.html"
+          cp "${DIST_DIR}/index.html" "${DIST_DIR}/info.html"
+          ids=$(sed -nE 's/^ *id = "([a-z0-9-]+)",$/\1/p' "${PROJECTS}")
+          if [ -z "${ids}" ]; then
+            echo "No project ids found in ${PROJECTS}" >&2
+            exit 1
+          fi
+          mkdir -p "${DIST_DIR}/project"
+          for id in ${ids}; do
+            cp "${DIST_DIR}/index.html" "${DIST_DIR}/project/${id}.html"
+          done
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5.0.1
