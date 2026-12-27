@@ -12,7 +12,7 @@ Live: https://gorgulov.com
 
 ## Run locally
 
-Requires JDK 21.
+Requires JDK 21 or newer (CI builds with JDK 25).
 
 ```sh
 ./gradlew :composeApp:wasmJsBrowserDevelopmentRun
