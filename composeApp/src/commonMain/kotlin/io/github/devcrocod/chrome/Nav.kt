@@ -13,6 +13,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -21,10 +22,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.blurEffect
+import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.blur.materials.HazeMaterials
-import dev.chrisbanes.haze.hazeEffect
 import io.github.devcrocod.components.interaction.collectIsActiveAsState
 import io.github.devcrocod.components.interaction.rememberInteractiveSource
 import io.github.devcrocod.data.PrimaryNav
@@ -41,16 +42,18 @@ fun NavBackdrop(
 ) {
     val paper = tokens.paper
     val borderColor = tokens.border
-    val hazeStyle = HazeMaterials.thin()
-    val surface = if (hazeState != null) {
-        Modifier.hazeEffect(state = hazeState) {
-            blurEffect {
-                style = hazeStyle
-                blurRadius = 98.dp
-                noiseFactor = 0.3f
-                backgroundColor = Color.Transparent
-            }
+    val material = HazeMaterials.thin()
+    // Presets compare by value, but a style extended with `then` compares by identity:
+    // remember it so the effect node isn't handed a "new" style on every recomposition.
+    val hazeStyle = remember(material) {
+        material.then {
+            blurRadius(98.dp)
+            noiseFactor(0.3f)
+            backgroundColor(Color.Transparent)
         }
+    }
+    val surface = if (hazeState != null) {
+        Modifier.hazeBlur(input = HazeInput.Backdrop(hazeState), style = hazeStyle)
     } else {
         Modifier.background(color = paper.copy(alpha = 0.7f))
     }

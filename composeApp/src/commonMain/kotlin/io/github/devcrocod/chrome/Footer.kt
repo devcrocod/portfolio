@@ -28,12 +28,12 @@ import io.github.devcrocod.icons.PortfolioIcons
 import io.github.devcrocod.nav.Route
 import io.github.devcrocod.platform.openExternalUrl
 import io.github.devcrocod.theme.*
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 private val currentYear: Int = Clock.System.now()
-    .toLocalDateTime(TimeZone.currentSystemDefault())
+    .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
     .year
 
 @Composable
