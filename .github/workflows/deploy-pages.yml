@@ -22,24 +22,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v5.7.0
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
-          java-version: '21.0.13+9.0.LTS'
+          java-version: '25'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6.5.0
-
-      - name: Cache Kotlin/Konan and JS store
-        uses: actions/cache@v6.1.0
-        with:
-          path: |
-            ~/.konan
-            kotlin-js-store
-          key: ${{ runner.os }}-kotlin-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'kotlin-js-store/**') }}
-          restore-keys: |
-            ${{ runner.os }}-kotlin-
 
       - name: Configure Pages
         id: pages

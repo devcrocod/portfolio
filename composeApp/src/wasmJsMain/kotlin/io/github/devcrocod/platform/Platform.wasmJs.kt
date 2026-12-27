@@ -9,5 +9,6 @@ actual fun openExternalUrl(url: String) {
 }
 
 actual fun copyToClipboard(text: String) {
-    runCatching { window.navigator.clipboard.writeText(text) }
+    // Clipboard access can throw (e.g. insecure context); copying is best-effort, so the result is ignored on purpose.
+    val _ = runCatching { window.navigator.clipboard.writeText(text) }
 }
